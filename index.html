@@ -52,207 +52,238 @@
   </style>
 </head>
 <body>
-  <!-- Header -->
-  <header class="sticky top-0 z-30 bg-slate-950/95 backdrop-blur border-b border-slate-800 px-3 py-2.5 flex items-center justify-between">
-    <div class="flex items-center gap-2.5">
-      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center text-white shadow-lg">
-        <i class="fa-solid fa-fire-flame-curved"></i>
-      </div>
-      <span class="font-extrabold text-base tracking-wide uppercase">Hot Spot Pizza</span>
-    </div>
-    <button onclick="openCart()" class="bg-gradient-to-r from-orange-500 to-red-600 hover:brightness-110 active:scale-95 text-white px-3.5 py-1.5 rounded-xl text-sm font-bold flex items-center gap-2 shadow transition">
-      <i class="fa-solid fa-cart-shopping"></i>
-      <span id="cartCount" class="bg-black/30 px-2 py-0.5 rounded-full text-xs font-extrabold">0</span>
-    </button>
-  </header>
-
-  <!-- ORDER TAB -->
-  <main id="tab-order" class="p-3 space-y-4 max-w-5xl mx-auto">
-    <div id="jumpBar" class="flex gap-2 overflow-x-auto no-scrollbar pb-1 sticky top-[57px] z-20 bg-slate-950/90 backdrop-blur py-1.5 -mx-3 px-3 border-b border-slate-800/70"></div>
-
-    <!-- Hot Sale (Top 4) -->
-    <section id="hotSaleSection" class="cat-banner p-3.5 border border-orange-500/40 shadow-xl" style="background-image:url('https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1200&q=75')">
-      <div class="flex items-center gap-2 mb-2.5">
-        <i class="fa-solid fa-fire text-orange-400"></i>
-        <h2 class="font-extrabold text-sm uppercase tracking-wider text-orange-300">Hot Sale</h2>
-      </div>
-      <div id="hotSaleGrid" class="grid grid-cols-2 gap-2.5"></div>
-    </section>
-
-    <!-- All 10 Categories -->
-    <div id="menuContainer" class="space-y-4"></div>
-  </main>
-
-  <!-- KITCHEN TAB -->
-  <main id="tab-kitchen" class="hidden p-3 space-y-3 max-w-5xl mx-auto">
-    <div class="flex items-center justify-between bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3">
-      <div class="flex items-center gap-2">
-        <i class="fa-solid fa-fire-burner text-orange-400"></i>
-        <h2 class="font-bold text-base">Pending Orders</h2>
-      </div>
-      <span id="kitchenCount" class="bg-orange-500/20 text-orange-300 text-xs font-extrabold px-3 py-1 rounded-full">0</span>
-    </div>
-    <div id="kitchenList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-  </main>
-
-  <!-- DELIVERY TAB -->
-  <main id="tab-delivery" class="hidden p-3 space-y-3 max-w-5xl mx-auto">
-    <div class="flex items-center justify-between bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3">
-      <div class="flex items-center gap-2">
-        <i class="fa-solid fa-motorcycle text-sky-400"></i>
-        <h2 class="font-bold text-base">Delivery</h2>
-      </div>
-      <span id="deliveryCount" class="bg-sky-500/20 text-sky-300 text-xs font-extrabold px-3 py-1 rounded-full">0</span>
-    </div>
-    <div id="deliveryList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-  </main>
-
-  <!-- STOCK TAB -->
-  <main id="tab-stock" class="hidden p-3 space-y-3 max-w-5xl mx-auto">
-    <div class="flex items-center justify-between bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3">
-      <div class="flex items-center gap-2">
-        <i class="fa-solid fa-boxes-stacked text-emerald-400"></i>
-        <h2 class="font-bold text-base">Stock</h2>
-      </div>
-      <button onclick="openAddStockModal()" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
-        <i class="fa-solid fa-plus"></i> Add
-      </button>
-    </div>
-    <div id="stockList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
-  </main>
-
-  <!-- REPORTS TAB -->
-  <main id="tab-reports" class="hidden p-3 space-y-3 max-w-5xl mx-auto">
-    <div class="flex items-center justify-between flex-wrap gap-2 bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3">
-      <div class="flex items-center gap-2">
-        <i class="fa-solid fa-chart-line text-amber-400"></i>
-        <h2 class="font-bold text-base">Reports</h2>
-      </div>
-      <button onclick="exportPDF()" class="bg-gradient-to-r from-red-600 to-orange-500 hover:brightness-110 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
-        <i class="fa-solid fa-file-pdf"></i> Export PDF
-      </button>
-    </div>
-
-    <div class="flex gap-2 overflow-x-auto no-scrollbar">
-      <button onclick="setReportRange('today')" id="flt-today" class="chip-active px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 whitespace-nowrap transition">Today</button>
-      <button onclick="setReportRange('week')" id="flt-week" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 whitespace-nowrap transition">Last Week</button>
-      <button onclick="setReportRange('month')" id="flt-month" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 whitespace-nowrap transition">Last Month</button>
-      <button onclick="setReportRange('custom')" id="flt-custom" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 whitespace-nowrap transition">Custom</button>
-    </div>
-
-    <div id="customRangeBox" class="hidden grid grid-cols-2 gap-2 bg-slate-900 border border-slate-800 p-2.5 rounded-2xl">
-      <input type="date" id="customStart" onchange="renderReports()" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
-      <input type="date" id="customEnd" onchange="renderReports()" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
-    </div>
-
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-      <div class="bg-slate-900 rounded-2xl p-3 border border-slate-800">
-        <div class="text-xs text-slate-400 flex items-center gap-1.5"><i class="fa-solid fa-coins text-amber-400"></i> Total</div>
-        <div id="kpiTotal" class="text-lg font-extrabold mt-1">Rs. 0</div>
-      </div>
-      <div class="bg-slate-900 rounded-2xl p-3 border border-slate-800">
-        <div class="text-xs text-slate-400 flex items-center gap-1.5"><i class="fa-solid fa-receipt text-orange-400"></i> Orders</div>
-        <div id="kpiOrders" class="text-lg font-extrabold mt-1">0</div>
-      </div>
-      <div class="bg-slate-900 rounded-2xl p-3 border border-slate-800">
-        <div class="text-xs text-slate-400 flex items-center gap-1.5"><i class="fa-solid fa-money-bill-wave text-emerald-400"></i> Cash</div>
-        <div id="kpiCash" class="text-lg font-extrabold mt-1 text-emerald-400">Rs. 0</div>
-      </div>
-      <div class="bg-slate-900 rounded-2xl p-3 border border-slate-800">
-        <div class="text-xs text-slate-400 flex items-center gap-1.5"><i class="fa-solid fa-mobile-screen text-sky-400"></i> Easypaisa</div>
-        <div id="kpiEasy" class="text-lg font-extrabold mt-1 text-sky-400">Rs. 0</div>
-      </div>
-    </div>
-
-    <div class="bg-slate-900 rounded-2xl p-3.5 border border-slate-800">
-      <div class="h-48 w-full">
-        <canvas id="salesChart"></canvas>
-      </div>
-    </div>
-
-    <div class="flex gap-2 bg-slate-900 border border-slate-800 p-1 rounded-2xl">
-      <button onclick="setReportView('orders')" id="viewOrdersBtn" class="flex-1 py-2 rounded-xl text-xs font-bold bg-orange-500 text-white transition">Orders</button>
-      <button onclick="setReportView('items')" id="viewItemsBtn" class="flex-1 py-2 rounded-xl text-xs font-bold text-slate-300 transition">Items</button>
-    </div>
-
-    <div id="reportOrdersList" class="space-y-2.5"></div>
-    <div id="reportItemsList" class="hidden space-y-2"></div>
-  </main>
-
-  <!-- Bottom Navigation -->
-  <nav class="fixed bottom-0 inset-x-0 z-30 bg-slate-950/95 backdrop-blur border-t border-slate-800 grid grid-cols-5 h-16">
-    <button onclick="switchTab('order')" id="nav-order" class="tab-btn active flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-slate-400">
-      <i class="fa-solid fa-utensils text-base"></i><span>Order</span>
-    </button>
-    <button onclick="switchTab('kitchen')" id="nav-kitchen" class="tab-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-slate-400 relative">
-      <i class="fa-solid fa-fire-burner text-base"></i><span>Kitchen</span>
-      <span id="badgeKitchen" class="hidden absolute top-1.5 right-4 bg-orange-500 text-white text-[9px] font-extrabold px-1.5 rounded-full">0</span>
-    </button>
-    <button onclick="switchTab('delivery')" id="nav-delivery" class="tab-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-slate-400 relative">
-      <i class="fa-solid fa-motorcycle text-base"></i><span>Delivery</span>
-      <span id="badgeDelivery" class="hidden absolute top-1.5 right-4 bg-sky-500 text-white text-[9px] font-extrabold px-1.5 rounded-full">0</span>
-    </button>
-    <button onclick="switchTab('stock')" id="nav-stock" class="tab-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-slate-400 relative">
-      <i class="fa-solid fa-boxes-stacked text-base"></i><span>Stock</span>
-      <span id="badgeStock" class="hidden absolute top-1.5 right-5 bg-red-600 text-white text-[9px] font-extrabold px-1.5 rounded-full">!</span>
-    </button>
-    <button onclick="switchTab('reports')" id="nav-reports" class="tab-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-slate-400">
-      <i class="fa-solid fa-chart-line text-base"></i><span>Reports</span>
-    </button>
-  </nav>
-
-  <!-- Cart Modal -->
-  <div id="cartModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center">
-    <div class="bg-slate-900 border border-slate-700 w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl max-h-[90vh] flex flex-col overflow-hidden">
-      <div class="p-3.5 border-b border-slate-800 flex items-center justify-between">
-        <div class="flex items-center gap-2">
-          <i class="fa-solid fa-bag-shopping text-orange-400"></i>
-          <span class="font-bold text-sm">Cart</span>
+  <!-- Login Gate Screen (Shown first until authenticated) -->
+  <div id="authScreen" class="fixed inset-0 z-[100] bg-slate-950 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-sm p-6 space-y-4 shadow-2xl">
+      <div class="flex flex-col items-center gap-2 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center text-white shadow-lg">
+          <i class="fa-solid fa-fire-flame-curved text-xl"></i>
         </div>
-        <button onclick="closeCart()" class="text-slate-400 hover:text-white px-2"><i class="fa-solid fa-xmark text-lg"></i></button>
+        <h1 class="font-extrabold text-lg tracking-wide uppercase">Hot Spot Pizza</h1>
+        <p class="text-xs text-slate-400">Authorized staff login required</p>
       </div>
 
-      <div id="editingBanner" class="hidden bg-amber-500/20 border-b border-amber-500/40 px-3.5 py-2 flex items-center justify-between text-xs text-amber-300">
-        <span id="editingText" class="font-bold"></span>
-        <button onclick="cancelEdit()" class="underline font-bold">Cancel</button>
-      </div>
-
-      <div class="p-3.5 space-y-2 border-b border-slate-800">
-        <input id="custName" type="text" placeholder="Customer Name *" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-orange-500 transition" />
-        <div class="grid grid-cols-2 gap-2">
-          <input id="custAddress" type="text" placeholder="Address (optional)" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-orange-500 transition" />
-          <input id="custPhone" type="tel" placeholder="Phone (optional)" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-orange-500 transition" />
-        </div>
-      </div>
-
-      <div id="cartItems" class="p-3.5 overflow-y-auto space-y-2 flex-1"></div>
-
-      <div class="p-3.5 border-t border-slate-800 space-y-2.5 bg-slate-950/60">
-        <div class="flex items-center justify-between font-bold">
-          <span class="text-slate-400 text-sm">Total</span>
-          <span id="cartTotal" class="text-orange-400 text-xl font-extrabold">Rs. 0</span>
-        </div>
-        <button onclick="submitOrder()" id="sendOrderBtn" class="w-full bg-gradient-to-r from-orange-500 to-red-600 hover:brightness-110 active:scale-95 text-white font-extrabold py-3 rounded-xl flex items-center justify-center gap-2 text-sm transition">
-          <i class="fa-solid fa-paper-plane"></i> Send Order
+      <form id="authForm" onsubmit="event.preventDefault(); loginWithSupabase();" class="space-y-3">
+        <input id="authEmail" type="email" required autocomplete="username" placeholder="Email / Login ID" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500" />
+        <input id="authPassword" type="password" required autocomplete="current-password" placeholder="Password" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-orange-500" />
+        <p id="authError" class="hidden text-xs text-red-400 bg-red-500/10 border border-red-500/30 rounded-xl px-3 py-2"></p>
+        <button id="authSubmitBtn" type="submit" class="w-full bg-gradient-to-r from-orange-500 to-red-600 hover:brightness-110 active:scale-95 text-white font-extrabold py-2.5 rounded-xl text-sm transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-lock"></i> Sign In
         </button>
-      </div>
+      </form>
     </div>
   </div>
 
-  <!-- Add Stock Modal -->
-  <div id="stockModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-xs p-4 space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-box text-emerald-400"></i> Stock</h3>
-        <button onclick="closeAddStockModal()" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button>
+  <div id="appShell" class="hidden">
+    <!-- Header -->
+    <header class="sticky top-0 z-30 bg-slate-950/95 backdrop-blur border-b border-slate-800 px-3 py-2.5 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center text-white shadow-lg">
+          <i class="fa-solid fa-fire-flame-curved"></i>
+        </div>
+        <span class="font-extrabold text-base tracking-wide uppercase">Hot Spot Pizza</span>
       </div>
-      <input id="newStockName" type="text" placeholder="Name" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
-      <div class="grid grid-cols-2 gap-2">
-        <input id="newStockQty" type="number" placeholder="Qty" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
-        <input id="newStockUnit" type="text" placeholder="Unit" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+      <div class="flex items-center gap-2">
+        <span id="roleBadge" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-orange-300 uppercase"></span>
+        <button onclick="logoutSupabase()" title="Logout" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 border border-slate-700 transition">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span class="hidden sm:inline">Logout</span>
+        </button>
+        <button onclick="openCart()" class="bg-gradient-to-r from-orange-500 to-red-600 hover:brightness-110 active:scale-95 text-white px-3.5 py-1.5 rounded-xl text-sm font-bold flex items-center gap-2 shadow transition">
+          <i class="fa-solid fa-cart-shopping"></i>
+          <span id="cartCount" class="bg-black/30 px-2 py-0.5 rounded-full text-xs font-extrabold">0</span>
+        </button>
       </div>
-      <input id="newStockMin" type="number" placeholder="Alert limit" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
-      <button onclick="saveNewStock()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm">Save</button>
+    </header>
+
+    <!-- ORDER TAB -->
+    <main id="tab-order" class="p-3 space-y-4 max-w-5xl mx-auto">
+      <div id="jumpBar" class="flex gap-2 overflow-x-auto no-scrollbar pb-1 sticky top-[57px] z-20 bg-slate-950/90 backdrop-blur py-1.5 -mx-3 px-3 border-b border-slate-800/70"></div>
+
+      <!-- Hot Sale (Top 4) -->
+      <section id="hotSaleSection" class="cat-banner p-3.5 border border-orange-500/40 shadow-xl" style="background-image:url('https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1200&q=75')">
+        <div class="flex items-center gap-2 mb-2.5">
+          <i class="fa-solid fa-fire text-orange-400"></i>
+          <h2 class="font-extrabold text-sm uppercase tracking-wider text-orange-300">Hot Sale</h2>
+        </div>
+        <div id="hotSaleGrid" class="grid grid-cols-2 gap-2.5"></div>
+      </section>
+
+      <!-- All 10 Categories -->
+      <div id="menuContainer" class="space-y-4"></div>
+    </main>
+
+    <!-- KITCHEN TAB -->
+    <main id="tab-kitchen" class="hidden p-3 space-y-3 max-w-5xl mx-auto">
+      <div class="flex items-center justify-between bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-fire-burner text-orange-400"></i>
+          <h2 class="font-bold text-base">Pending Orders</h2>
+        </div>
+        <span id="kitchenCount" class="bg-orange-500/20 text-orange-300 text-xs font-extrabold px-3 py-1 rounded-full">0</span>
+      </div>
+      <div id="kitchenList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </main>
+
+    <!-- DELIVERY TAB -->
+    <main id="tab-delivery" class="hidden p-3 space-y-3 max-w-5xl mx-auto">
+      <div class="flex items-center justify-between bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-motorcycle text-sky-400"></i>
+          <h2 class="font-bold text-base">Delivery</h2>
+        </div>
+        <span id="deliveryCount" class="bg-sky-500/20 text-sky-300 text-xs font-extrabold px-3 py-1 rounded-full">0</span>
+      </div>
+      <div id="deliveryList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </main>
+
+    <!-- STOCK TAB -->
+    <main id="tab-stock" class="hidden p-3 space-y-3 max-w-5xl mx-auto">
+      <div class="flex items-center justify-between bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-boxes-stacked text-emerald-400"></i>
+          <h2 class="font-bold text-base">Stock</h2>
+        </div>
+        <button onclick="openAddStockModal()" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-plus"></i> Add
+        </button>
+      </div>
+      <div id="stockList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+    </main>
+
+    <!-- REPORTS TAB -->
+    <main id="tab-reports" class="hidden p-3 space-y-3 max-w-5xl mx-auto">
+      <div class="flex items-center justify-between flex-wrap gap-2 bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-chart-line text-amber-400"></i>
+          <h2 class="font-bold text-base">Reports</h2>
+        </div>
+        <button onclick="exportPDF()" class="bg-gradient-to-r from-red-600 to-orange-500 hover:brightness-110 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-file-pdf"></i> Export PDF
+        </button>
+      </div>
+
+      <div class="flex gap-2 overflow-x-auto no-scrollbar">
+        <button onclick="setReportRange('today')" id="flt-today" class="chip-active px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 whitespace-nowrap transition">Today</button>
+        <button onclick="setReportRange('week')" id="flt-week" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 whitespace-nowrap transition">Last Week</button>
+        <button onclick="setReportRange('month')" id="flt-month" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 whitespace-nowrap transition">Last Month</button>
+        <button onclick="setReportRange('custom')" id="flt-custom" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 whitespace-nowrap transition">Custom</button>
+      </div>
+
+      <div id="customRangeBox" class="hidden grid grid-cols-2 gap-2 bg-slate-900 border border-slate-800 p-2.5 rounded-2xl">
+        <input type="date" id="customStart" onchange="renderReports()" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+        <input type="date" id="customEnd" onchange="renderReports()" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <div class="bg-slate-900 rounded-2xl p-3 border border-slate-800">
+          <div class="text-xs text-slate-400 flex items-center gap-1.5"><i class="fa-solid fa-coins text-amber-400"></i> Total</div>
+          <div id="kpiTotal" class="text-lg font-extrabold mt-1">Rs. 0</div>
+        </div>
+        <div class="bg-slate-900 rounded-2xl p-3 border border-slate-800">
+          <div class="text-xs text-slate-400 flex items-center gap-1.5"><i class="fa-solid fa-receipt text-orange-400"></i> Orders</div>
+          <div id="kpiOrders" class="text-lg font-extrabold mt-1">0</div>
+        </div>
+        <div class="bg-slate-900 rounded-2xl p-3 border border-slate-800">
+          <div class="text-xs text-slate-400 flex items-center gap-1.5"><i class="fa-solid fa-money-bill-wave text-emerald-400"></i> Cash</div>
+          <div id="kpiCash" class="text-lg font-extrabold mt-1 text-emerald-400">Rs. 0</div>
+        </div>
+        <div class="bg-slate-900 rounded-2xl p-3 border border-slate-800">
+          <div class="text-xs text-slate-400 flex items-center gap-1.5"><i class="fa-solid fa-mobile-screen text-sky-400"></i> Easypaisa</div>
+          <div id="kpiEasy" class="text-lg font-extrabold mt-1 text-sky-400">Rs. 0</div>
+        </div>
+      </div>
+
+      <div class="bg-slate-900 rounded-2xl p-3.5 border border-slate-800">
+        <div class="h-48 w-full">
+          <canvas id="salesChart"></canvas>
+        </div>
+      </div>
+
+      <div class="flex gap-2 bg-slate-900 border border-slate-800 p-1 rounded-2xl">
+        <button onclick="setReportView('orders')" id="viewOrdersBtn" class="flex-1 py-2 rounded-xl text-xs font-bold bg-orange-500 text-white transition">Orders</button>
+        <button onclick="setReportView('items')" id="viewItemsBtn" class="flex-1 py-2 rounded-xl text-xs font-bold text-slate-300 transition">Items</button>
+      </div>
+
+      <div id="reportOrdersList" class="space-y-2.5"></div>
+      <div id="reportItemsList" class="hidden space-y-2"></div>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="fixed bottom-0 inset-x-0 z-30 bg-slate-950/95 backdrop-blur border-t border-slate-800 grid grid-cols-5 h-16">
+      <button onclick="switchTab('order')" id="nav-order" class="tab-btn active flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-slate-400">
+        <i class="fa-solid fa-utensils text-base"></i><span>Order</span>
+      </button>
+      <button onclick="switchTab('kitchen')" id="nav-kitchen" class="tab-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-slate-400 relative">
+        <i class="fa-solid fa-fire-burner text-base"></i><span>Kitchen</span>
+        <span id="badgeKitchen" class="hidden absolute top-1.5 right-4 bg-orange-500 text-white text-[9px] font-extrabold px-1.5 rounded-full">0</span>
+      </button>
+      <button onclick="switchTab('delivery')" id="nav-delivery" class="tab-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-slate-400 relative">
+        <i class="fa-solid fa-motorcycle text-base"></i><span>Delivery</span>
+        <span id="badgeDelivery" class="hidden absolute top-1.5 right-4 bg-sky-500 text-white text-[9px] font-extrabold px-1.5 rounded-full">0</span>
+      </button>
+      <button onclick="switchTab('stock')" id="nav-stock" class="tab-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-slate-400 relative">
+        <i class="fa-solid fa-boxes-stacked text-base"></i><span>Stock</span>
+        <span id="badgeStock" class="hidden absolute top-1.5 right-5 bg-red-600 text-white text-[9px] font-extrabold px-1.5 rounded-full">!</span>
+      </button>
+      <button onclick="switchTab('reports')" id="nav-reports" class="tab-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-slate-400">
+        <i class="fa-solid fa-chart-line text-base"></i><span>Reports</span>
+      </button>
+    </nav>
+
+    <!-- Cart Modal -->
+    <div id="cartModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center">
+      <div class="bg-slate-900 border border-slate-700 w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl max-h-[90vh] flex flex-col overflow-hidden">
+        <div class="p-3.5 border-b border-slate-800 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <i class="fa-solid fa-bag-shopping text-orange-400"></i>
+            <span class="font-bold text-sm">Cart</span>
+          </div>
+          <button onclick="closeCart()" class="text-slate-400 hover:text-white px-2"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+
+        <div id="editingBanner" class="hidden bg-amber-500/20 border-b border-amber-500/40 px-3.5 py-2 flex items-center justify-between text-xs text-amber-300">
+          <span id="editingText" class="font-bold"></span>
+          <button onclick="cancelEdit()" class="underline font-bold">Cancel</button>
+        </div>
+
+        <div class="p-3.5 space-y-2 border-b border-slate-800">
+          <input id="custName" type="text" placeholder="Customer Name *" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-orange-500 transition" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="custAddress" type="text" placeholder="Address (optional)" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-orange-500 transition" />
+            <input id="custPhone" type="tel" placeholder="Phone (optional)" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-orange-500 transition" />
+          </div>
+        </div>
+
+        <div id="cartItems" class="p-3.5 overflow-y-auto space-y-2 flex-1"></div>
+
+        <div class="p-3.5 border-t border-slate-800 space-y-2.5 bg-slate-950/60">
+          <div class="flex items-center justify-between font-bold">
+            <span class="text-slate-400 text-sm">Total</span>
+            <span id="cartTotal" class="text-orange-400 text-xl font-extrabold">Rs. 0</span>
+          </div>
+          <button onclick="submitOrder()" id="sendOrderBtn" class="w-full bg-gradient-to-r from-orange-500 to-red-600 hover:brightness-110 active:scale-95 text-white font-extrabold py-3 rounded-xl flex items-center justify-center gap-2 text-sm transition">
+            <i class="fa-solid fa-paper-plane"></i> Send Order
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add Stock Modal -->
+    <div id="stockModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-xs p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-box text-emerald-400"></i> Stock</h3>
+          <button onclick="closeAddStockModal()" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <input id="newStockName" type="text" placeholder="Name" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+        <div class="grid grid-cols-2 gap-2">
+          <input id="newStockQty" type="number" placeholder="Qty" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+          <input id="newStockUnit" type="text" placeholder="Unit" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+        </div>
+        <input id="newStockMin" type="number" placeholder="Alert limit" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+        <button onclick="saveNewStock()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm">Save</button>
+      </div>
     </div>
   </div>
 
@@ -947,6 +978,9 @@
     }
 
     function switchTab(tab) {
+      if ((tab === "stock" || tab === "reports") && window.currentRole !== "master") {
+        tab = "order";
+      }
       ["order", "kitchen", "delivery", "stock", "reports"].forEach(t => {
         document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
         document.getElementById("nav-" + t).classList.toggle("active", t === tab);
@@ -964,95 +998,200 @@
     updateBadges();
   </script>
 
-  <!-- Supabase <script type="module"> یہاں شامل کریں -->
-<script type="module">
-  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+  <!-- Supabase Auth + Sync Module -->
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-  const SUPABASE_URL = 'https://vsptxphfarazvgdwzfiu.supabase.co';
-  const SUPABASE_KEY = 'sb_publishable_HBTw3AhZIssbdoj_skiNJA_PIJY7M8y';
-  const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+    const SUPABASE_URL = 'https://vsptxphfarazvgdwzfiu.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_HBTw3AhZIssbdoj_skiNJA_PIJY7M8y';
+    const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  function toDbOrder(o) {
-    return {
-      id: o.id,
-      order_date: o.date,
-      customer: o.customer,
-      address: o.address || '',
-      phone: o.phone || '',
-      items: o.items || [],
-      total: o.total || 0,
-      status: o.status || 'pending',
-      payment_mode: o.paymentMode || null,
-      received_at: o.receivedAt || null,
-      ready_at: o.readyAt || null,
-      delivered_at: o.deliveredAt || null
-    };
-  }
+    window.currentRole = null;
+    let authInitialized = false;
 
-  function fromDbOrder(r) {
-    return {
-      id: r.id,
-      date: r.order_date,
-      customer: r.customer,
-      address: r.address || '',
-      phone: r.phone || '',
-      items: r.items || [],
-      total: Number(r.total || 0),
-      status: r.status || 'pending',
-      paymentMode: r.payment_mode || null,
-      receivedAt: r.received_at || null,
-      readyAt: r.ready_at || null,
-      deliveredAt: r.delivered_at || null
-    };
-  }
-
-  window.syncFromSupabase = async function () {
-    const [{ data: ordRows, error: ordErr }, { data: stkRows, error: stkErr }] = await Promise.all([
-      sb.from('orders').select('*').order('created_at', { ascending: false }),
-      sb.from('stock').select('*').order('name', { ascending: true })
-    ]);
-
-    if (!ordErr && Array.isArray(ordRows)) {
-      orders = ordRows.map(fromDbOrder);
-      localStorage.setItem('hs_orders_v2', JSON.stringify(orders));
+    function toDbOrder(o) {
+      return {
+        id: o.id,
+        order_date: o.date,
+        customer: o.customer,
+        address: o.address || '',
+        phone: o.phone || '',
+        items: o.items || [],
+        total: o.total || 0,
+        status: o.status || 'pending',
+        payment_mode: o.paymentMode || null,
+        received_at: o.receivedAt || null,
+        ready_at: o.readyAt || null,
+        delivered_at: o.deliveredAt || null
+      };
     }
-    if (!stkErr && Array.isArray(stkRows) && stkRows.length) {
-      stock = stkRows.map(r => ({
-        key: r.key,
-        name: r.name,
-        qty: Number(r.qty),
-        unit: r.unit,
-        min: Number(r.min_qty)
+
+    function fromDbOrder(r) {
+      return {
+        id: r.id,
+        date: r.order_date,
+        customer: r.customer,
+        address: r.address || '',
+        phone: r.phone || '',
+        items: r.items || [],
+        total: Number(r.total || 0),
+        status: r.status || 'pending',
+        paymentMode: r.payment_mode || null,
+        receivedAt: r.received_at || null,
+        readyAt: r.ready_at || null,
+        deliveredAt: r.delivered_at || null
+      };
+    }
+
+    function showAuthError(msg) {
+      const errEl = document.getElementById('authError');
+      errEl.textContent = msg;
+      errEl.classList.remove('hidden');
+    }
+
+    function clearAuthError() {
+      const errEl = document.getElementById('authError');
+      errEl.textContent = '';
+      errEl.classList.add('hidden');
+    }
+
+    function lockApp(message = '') {
+      window.currentRole = null;
+      orders = [];
+      cart = [];
+      updateCartBadge();
+      localStorage.removeItem('hs_orders_v2');
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('roleBadge').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+      if (message) showAuthError(message);
+    }
+
+    function applyRolePermissions(role) {
+      const isMaster = role === 'master';
+      const badge = document.getElementById('roleBadge');
+      badge.textContent = isMaster ? 'MASTER' : 'USER';
+      badge.classList.remove('hidden');
+
+      document.getElementById('nav-stock').classList.toggle('hidden', !isMaster);
+      document.getElementById('nav-reports').classList.toggle('hidden', !isMaster);
+
+      if (!isMaster) {
+        const onRestricted =
+          !document.getElementById('tab-stock').classList.contains('hidden') ||
+          !document.getElementById('tab-reports').classList.contains('hidden');
+        if (onRestricted) switchTab('order');
+      }
+    }
+
+    window.syncFromSupabase = async function () {
+      const [{ data: ordRows, error: ordErr }, { data: stkRows, error: stkErr }] = await Promise.all([
+        sb.from('orders').select('*').order('created_at', { ascending: false }),
+        sb.from('stock').select('*').order('name', { ascending: true })
+      ]);
+
+      if (!ordErr && Array.isArray(ordRows)) {
+        orders = ordRows.map(fromDbOrder);
+        localStorage.setItem('hs_orders_v2', JSON.stringify(orders));
+      }
+      if (!stkErr && Array.isArray(stkRows) && stkRows.length) {
+        stock = stkRows.map(r => ({
+          key: r.key,
+          name: r.name,
+          qty: Number(r.qty),
+          unit: r.unit,
+          min: Number(r.min_qty)
+        }));
+        localStorage.setItem('hs_stock_v2', JSON.stringify(stock));
+      }
+
+      renderHotSale();
+      renderKitchen();
+      renderDelivery();
+      renderStock();
+      updateBadges();
+    };
+
+    window.pushOrderToSupabase = async function (ord) {
+      if (!window.currentRole) return;
+      const { error } = await sb.from('orders').upsert(toDbOrder(ord), { onConflict: 'id' });
+      if (error) console.error('Order sync error:', error.message);
+    };
+
+    window.pushStockToSupabase = async function (items) {
+      if (window.currentRole !== 'master') return;
+      const rows = items.map(s => ({
+        key: s.key,
+        name: s.name,
+        qty: s.qty,
+        unit: s.unit,
+        min_qty: s.min,
+        updated_at: new Date().toISOString()
       }));
-      localStorage.setItem('hs_stock_v2', JSON.stringify(stock));
+      const { error } = await sb.from('stock').upsert(rows, { onConflict: 'key' });
+      if (error) console.error('Stock sync error:', error.message);
+    };
+
+    async function verifySessionAndRole(session) {
+      if (!session || !session.user) {
+        lockApp();
+        return;
+      }
+
+      const { data: roleRow, error } = await sb
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', session.user.id)
+        .single();
+
+      const role = roleRow?.role;
+      if (error || (role !== 'master' && role !== 'user')) {
+        await sb.auth.signOut();
+        lockApp('Access denied: this account is not assigned as master or user.');
+        return;
+      }
+
+      window.currentRole = role;
+      clearAuthError();
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      applyRolePermissions(role);
+      await window.syncFromSupabase();
     }
 
-    renderHotSale();
-    renderKitchen();
-    renderDelivery();
-    renderStock();
-    updateBadges();
-  };
+    window.loginWithSupabase = async function () {
+      const btn = document.getElementById('authSubmitBtn');
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPassword').value;
+      clearAuthError();
+      btn.disabled = true;
 
-  window.pushOrderToSupabase = async function (ord) {
-    const { error } = await sb.from('orders').upsert(toDbOrder(ord), { onConflict: 'id' });
-    if (error) console.error('Order sync error:', error.message);
-  };
+      try {
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) {
+          showAuthError(error.message);
+          return;
+        }
+        await verifySessionAndRole(data.session);
+      } finally {
+        btn.disabled = false;
+      }
+    };
 
-  window.pushStockToSupabase = async function (items) {
-    const rows = items.map(s => ({
-      key: s.key,
-      name: s.name,
-      qty: s.qty,
-      unit: s.unit,
-      min_qty: s.min,
-      updated_at: new Date().toISOString()
-    }));
-    const { error } = await sb.from('stock').upsert(rows, { onConflict: 'key' });
-    if (error) console.error('Stock sync error:', error.message);
-  };
+    window.logoutSupabase = async function () {
+      await sb.auth.signOut();
+      document.getElementById('authPassword').value = '';
+      lockApp();
+    };
 
-  await window.syncFromSupabase();
-</script>
+    sb.auth.onAuthStateChange(async (_event, session) => {
+      if (!authInitialized) return;
+      await verifySessionAndRole(session);
+    });
+
+    const { data: { session } } = await sb.auth.getSession();
+    authInitialized = true;
+    await verifySessionAndRole(session);
+  </script>
 </body>
 </html>
