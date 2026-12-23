@@ -109,7 +109,7 @@
         <div id="hotSaleGrid" class="grid grid-cols-2 gap-2.5"></div>
       </section>
 
-      <!-- All 10 Categories -->
+      <!-- All Categories from Supabase menu_items -->
       <div id="menuContainer" class="space-y-4"></div>
     </main>
 
@@ -288,75 +288,7 @@
   </div>
 
   <script>
-    const MENU = [
-      {
-        id: "traditional",
-        title: "Traditional Pizza",
-        icon: "fa-pizza-slice",
-        type: "pizza",
-        img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1000&q=75",
-        items: [
-          { id: "t1", name: "Chicken Tikka BBQ", sizes: { S: 500, M: 900, L: 1200 }, ing: { chicken: 1, dough: 1, cheese: 1 } },
-          { id: "t2", name: "Chicken Fajita", sizes: { S: 500, M: 900, L: 1200 }, ing: { chicken: 1, dough: 1, cheese: 1 } },
-          { id: "t3", name: "Chicken Achari", sizes: { S: 500, M: 900, L: 1200 }, ing: { chicken: 1, dough: 1, cheese: 1 } },
-          { id: "t4", name: "Hot & Spicy", sizes: { S: 500, M: 900, L: 1200 }, ing: { chicken: 1, dough: 1, cheese: 1 } },
-          { id: "t5", name: "Chicken Supreme", sizes: { S: 500, M: 900, L: 1200 }, ing: { chicken: 1, dough: 1, cheese: 1 } },
-          { id: "t6", name: "Chicken Lover", sizes: { S: 500, M: 900, L: 1200 }, ing: { chicken: 1, dough: 1, cheese: 1 } },
-          { id: "t7", name: "Vegetable Pizza", sizes: { S: 500, M: 900, L: 1200 }, ing: { dough: 1, cheese: 1 } },
-          { id: "t8", name: "Cheese Lovers", sizes: { S: 500, M: 900, L: 1200 }, ing: { dough: 1, cheese: 2 } }
-        ]
-      },
-      {
-        id: "premium",
-        title: "Premium Pizza",
-        icon: "fa-crown",
-        type: "pizza",
-        img: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=1000&q=75",
-        items: [
-          { id: "p1", name: "Malai Boti Special", sizes: { S: 700, M: 1200, L: 1500 }, ing: { chicken: 1, dough: 1, cheese: 2 } },
-          { id: "p2", name: "Hotspots Special", sizes: { S: 700, M: 1200, L: 1500 }, ing: { chicken: 1, dough: 1, cheese: 2 } },
-          { id: "p3", name: "Royal Crust Pizza", sizes: { S: 650, M: 1100, L: 1500 }, ing: { chicken: 1, dough: 1, cheese: 2 } },
-          { id: "p4", name: "Kabab Pizza", sizes: { S: 700, M: 1200, L: 1500 }, ing: { chicken: 1, dough: 1, cheese: 2 } },
-          { id: "p5", name: "Staff Kabab Pizza", sizes: { S: 700, M: 1200, L: 1500 }, ing: { chicken: 1, dough: 1, cheese: 2 } },
-          { id: "p6", name: "Chicken Lazar.ia", sizes: { S: 700, M: 1200, L: 1500 }, ing: { chicken: 1, dough: 1, cheese: 2 } },
-          { id: "p7", name: "Extra Topping", sizes: { S: 50, M: 100, L: 150 }, ing: { cheese: 1 } }
-        ]
-      },
-      {
-        id: "shawarma",
-        title: "Shawarma",
-        icon: "fa-bread-slice",
-        type: "square",
-        img: "https://images.unsplash.com/photo-1529006557810-274b9b2fc783?auto=format&fit=crop&w=1000&q=75",
-        items: [
-          { id: "s1", name: "Shawarma", price: 250, ing: { chicken: 1, pita: 1 } },
-          { id: "s2", name: "Cheese Shawarma", price: 250, ing: { chicken: 1, pita: 1, cheese: 1 } },
-          { id: "s3", name: "Zinger Shawarma", price: 350, ing: { chicken: 1, pita: 1 } },
-          { id: "s4", name: "Cheese Zinger Shawarma", price: 350, ing: { chicken: 1, pita: 1, cheese: 1 } }
-        ]
-      },
-      {
-        id: "nuggets",
-        title: "Nuggets",
-        icon: "fa-drumstick-bite",
-        type: "square",
-        img: "https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&w=1000&q=75",
-        items: [
-          { id: "n1", name: "5 Nuggets", price: 250, ing: { chicken: 1 } },
-          { id: "n2", name: "10 Nuggets", price: 500, ing: { chicken: 2 } }
-        ]
-      },
-      {
-        id: "wings",
-        title: "Wings",
-        icon: "fa-pepper-hot",
-        type: "square",
-        img: "https://images.unsplash.com/photo-1608039755401-742074f0548d?auto=format&fit=crop&w=1000&q=75",
-        items: [
-          { id: "w1", name: "5 Hot Wings", price: 300, ing: { chicken: 1 } },
-          { id: "w2", name: "10 Hot Wings", price: 600, ing: { chicken: 2 } }
-        ]
-      },
+    const FALLBACK_MENU = [
       {
         id: "burger",
         title: "Burger",
@@ -364,66 +296,12 @@
         type: "square",
         img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=1000&q=75",
         items: [
-          { id: "b1", name: "Zinger Burger", price: 300, ing: { chicken: 1, bun: 1 } },
-          { id: "b2", name: "Zinger Cheese Burger", price: 350, ing: { chicken: 1, bun: 1, cheese: 1 } },
-          { id: "b3", name: "Tower Burger", price: 400, ing: { chicken: 2, bun: 1, cheese: 1 } },
-          { id: "b4", name: "Chicken Burger", price: 250, ing: { chicken: 1, bun: 1 } }
-        ]
-      },
-      {
-        id: "fries",
-        title: "Fries",
-        icon: "fa-utensils",
-        type: "square",
-        img: "https://images.unsplash.com/photo-1576107232684-1279f390859f?auto=format&fit=crop&w=1000&q=75",
-        items: [
-          { id: "f1", name: "Fries", price: 250, ing: { fries: 1 } },
-          { id: "f2", name: "Mayo BBQ Fries", price: 400, ing: { fries: 1, cheese: 1 } },
-          { id: "f3", name: "Cheese BBQ Fries", price: 450, ing: { fries: 1, cheese: 1 } }
-        ]
-      },
-      {
-        id: "paratha",
-        title: "Paratha Roll",
-        icon: "fa-bacon",
-        type: "square",
-        img: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=1000&q=75",
-        items: [
-          { id: "pr1", name: "Chicken Paratha", price: 250, ing: { chicken: 1 } },
-          { id: "pr2", name: "Zinger Paratha", price: 300, ing: { chicken: 1 } },
-          { id: "pr3", name: "Drum Stick", price: 200, ing: { chicken: 1 } },
-          { id: "pr4", name: "Fries Simple", price: 250, ing: { fries: 1 } },
-          { id: "pr5", name: "Loaded Fries", price: 400, ing: { fries: 1, cheese: 1 } }
-        ]
-      },
-      {
-        id: "deals",
-        title: "Mufta Deals",
-        icon: "fa-tags",
-        type: "square",
-        img: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1000&q=75",
-        items: [
-          { id: "d1", name: "D.1 - 3 Zinger + 1 Ltr", price: 1000, ing: { chicken: 3, bun: 3, drink: 1 } },
-          { id: "d2", name: "D.2 - 2 Zinger + 2 Paratha + 1 Ltr", price: 1200, ing: { chicken: 4, bun: 2, drink: 1 } },
-          { id: "d3", name: "D.3 - S.Pizza + 5 Nug + 0.5 Ltr", price: 850, ing: { chicken: 2, dough: 1, drink: 1 } },
-          { id: "d4", name: "D.4 - 2 L.Pizza + 1.5 Ltr", price: 2450, ing: { chicken: 2, dough: 2, cheese: 2, drink: 1 } },
-          { id: "d5", name: "D.5 - M.Pizza + H.Pasta + 1 Ltr", price: 1400, ing: { chicken: 1, dough: 1, cheese: 1, drink: 1 } }
-        ]
-      },
-      {
-        id: "drinks",
-        title: "Drinks",
-        icon: "fa-bottle-water",
-        type: "square",
-        img: "https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=1000&q=75",
-        items: [
-          { id: "dr1", name: "Drink 250 ml", price: 60, ing: { drink: 1 } },
-          { id: "dr2", name: "Drink 500 ml", price: 100, ing: { drink: 1 } },
-          { id: "dr3", name: "Drink 1 Liter", price: 150, ing: { drink: 1 } },
-          { id: "dr4", name: "Drink 1.5 Liter", price: 200, ing: { drink: 1 } }
+          { id: "b1", name: "Zinger Burger", price: 300, ing: { chicken: 1, bun: 1 } }
         ]
       }
     ];
+
+    let MENU = JSON.parse(localStorage.getItem("hs_menu_cache_v1") || "null") || FALLBACK_MENU;
 
     const DEFAULT_STOCK = [
       { key: "chicken", name: "Chicken", qty: 40, unit: "portions", min: 10 },
@@ -442,6 +320,50 @@
     let reportRange = "today";
     let reportView = "orders";
     let chartInstance = null;
+
+    function buildMenuFromRows(rows) {
+      const activeRows = (rows || []).filter(r => r.is_active !== false);
+      if (!activeRows.length) return;
+
+      const catMap = new Map();
+      const sorted = [...activeRows].sort((a, b) =>
+        (a.category_sort ?? 99) - (b.category_sort ?? 99) ||
+        (a.item_sort ?? 99) - (b.item_sort ?? 99) ||
+        String(a.name).localeCompare(String(b.name))
+      );
+
+      for (const r of sorted) {
+        if (!catMap.has(r.category_id)) {
+          catMap.set(r.category_id, {
+            id: r.category_id,
+            title: r.category_title,
+            icon: r.category_icon || "fa-utensils",
+            type: r.category_type === "pizza" ? "pizza" : "square",
+            img: r.category_img || "",
+            items: []
+          });
+        }
+
+        const item = {
+          id: r.id,
+          name: r.name,
+          ing: r.ingredients || {}
+        };
+
+        if (r.category_type === "pizza" && r.sizes && typeof r.sizes === "object") {
+          item.sizes = r.sizes;
+        } else {
+          item.price = Number(r.price ?? 0);
+        }
+
+        catMap.get(r.category_id).items.push(item);
+      }
+
+      MENU = Array.from(catMap.values());
+      localStorage.setItem("hs_menu_cache_v1", JSON.stringify(MENU));
+      renderMenu();
+      renderHotSale();
+    }
 
     function saveData() {
       localStorage.setItem("hs_orders_v2", JSON.stringify(orders));
@@ -524,7 +446,7 @@
                 <div class="bg-slate-950/85 backdrop-blur border border-white/10 rounded-xl p-2.5 flex items-center justify-between gap-2">
                   <div class="font-semibold text-sm">${it.name}</div>
                   <div class="flex gap-1.5 shrink-0">
-                    ${Object.entries(it.sizes).map(([sz, pr]) =>
+                    ${Object.entries(it.sizes || {}).map(([sz, pr]) =>
                       `<button onclick="addToCart('${it.id}','${it.name}',${pr},'${sz}')" class="bg-orange-500 hover:bg-orange-600 active:scale-95 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg transition">
                         ${sz} ${pr}
                       </button>`
@@ -561,9 +483,10 @@
       let top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([id]) => findMenuItem(id)).filter(Boolean);
       const fallback = ["b1", "s1", "t1", "d1"].map(findMenuItem).filter(Boolean);
       fallback.forEach(f => { if (top.length < 4 && !top.some(x => x.id === f.id)) top.push(f); });
+      if (!top.length && MENU[0]?.items?.length) top = MENU[0].items.slice(0, 4);
 
       document.getElementById("hotSaleGrid").innerHTML = top.map(it => {
-        const pr = it.price || (it.sizes ? it.sizes.S : 0);
+        const pr = it.price ?? (it.sizes ? it.sizes.S : 0);
         const sz = it.sizes ? "S" : "";
         return `
           <div class="bg-slate-950/90 border border-orange-500/30 rounded-xl p-2.5 flex flex-col justify-between">
@@ -1008,6 +931,7 @@
 
     window.currentRole = null;
     let authInitialized = false;
+    let menuChannel = null;
 
     function toDbOrder(o) {
       return {
@@ -1084,11 +1008,38 @@
       }
     }
 
+    async function fetchAndApplyMenu() {
+      const { data: menuRows, error } = await sb
+        .from('menu_items')
+        .select('*')
+        .eq('is_active', true);
+
+      if (error) {
+        console.error('Menu sync error:', error.message);
+        return;
+      }
+      if (Array.isArray(menuRows) && menuRows.length) {
+        buildMenuFromRows(menuRows);
+      }
+    }
+
+    function subscribeMenuRealtime() {
+      if (menuChannel) return;
+      menuChannel = sb
+        .channel('hotspot-menu-live')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'menu_items' }, async () => {
+          await fetchAndApplyMenu();
+        })
+        .subscribe();
+    }
+
     window.syncFromSupabase = async function () {
       const [{ data: ordRows, error: ordErr }, { data: stkRows, error: stkErr }] = await Promise.all([
         sb.from('orders').select('*').order('created_at', { ascending: false }),
         sb.from('stock').select('*').order('name', { ascending: true })
       ]);
+
+      await fetchAndApplyMenu();
 
       if (!ordErr && Array.isArray(ordRows)) {
         orders = ordRows.map(fromDbOrder);
@@ -1157,6 +1108,7 @@
       document.getElementById('appShell').classList.remove('hidden');
       applyRolePermissions(role);
       await window.syncFromSupabase();
+      subscribeMenuRealtime();
     }
 
     window.loginWithSupabase = async function () {
