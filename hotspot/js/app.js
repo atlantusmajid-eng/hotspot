@@ -3,6 +3,7 @@ let orders = JSON.parse(localStorage.getItem("hs_orders_v2") || "[]");
 let stock = JSON.parse(localStorage.getItem("hs_stock_v2") || JSON.stringify(window.DEFAULT_STOCK));
 let cart = [];
 let editingOrderId = null;
+let pendingPayment = null;
 let reportRange = "today";
 let reportView = "orders";
 let chartInstance = null;
@@ -411,10 +412,10 @@ function renderDelivery() {
         </button>
       </div>
       <div class="grid grid-cols-2 gap-2">
-        <button onclick="completeOrder('${o.id}','Cash')" class="bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">
+        <button onclick="openPaymentModal('${o.id}','Cash')" class="bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">
           <i class="fa-solid fa-money-bill-wave"></i> Cash
         </button>
-        <button onclick="completeOrder('${o.id}','Easypaisa')" class="bg-sky-600 hover:bg-sky-700 text-white py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">
+        <button onclick="openPaymentModal('${o.id}','Easypaisa')" class="bg-sky-600 hover:bg-sky-700 text-white py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">
           <i class="fa-solid fa-mobile-screen"></i> Easypaisa
         </button>
       </div>
@@ -435,9 +436,68 @@ function returnToKitchen(id) {
   renderDelivery();
 }
 
-function completeOrder(id, mode) {
+function openPaymentModal(id, mode) {
   const ord = orders.find(o => o.id === id);
   if (!ord) return;
+  pendingPayment = { id, mode, originalTotal: Number(ord.total || 0) };
+
+  const isCash = mode === "Cash";
+  const icon = document.getElementById("payModalIcon");
+  const modeBadge = document.getElementById("payModeBadge");
+  const confirmBtn = document.getElementById("payConfirmBtn");
+
+  document.getElementById("payOrderId").textContent = `#${ord.id}`;
+  document.getElementById("payCustomer").textContent = ord.customer || "";
+  document.getElementById("payOriginalTotal").textContent = `Rs. ${pendingPayment.originalTotal}`;
+
+  icon.className = isCash ? "fa-solid fa-money-bill-wave text-emerald-400" : "fa-solid fa-mobile-screen text-sky-400";
+  modeBadge.textContent = mode;
+  modeBadge.className = isCash ? "font-bold text-emerald-400" : "font-bold text-sky-400";
+  confirmBtn.className = `${isCash ? "bg-emerald-600 hover:bg-emerald-700" : "bg-sky-600 hover:bg-sky-700"} flex-1 active:scale-95 text-white font-extrabold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 transition`;
+  confirmBtn.innerHTML = `<i class="fa-solid fa-check"></i> ${isCash ? "Cash Received" : "Payment Received"}`;
+
+  const discInput = document.getElementById("payDiscountInput");
+  discInput.value = "0";
+  discInput.max = String(pendingPayment.originalTotal);
+  updatePayableAmount();
+
+  document.getElementById("paymentModal").classList.remove("hidden");
+  setTimeout(() => discInput.select(), 50);
+}
+
+function closePaymentModal() {
+  pendingPayment = null;
+  document.getElementById("paymentModal").classList.add("hidden");
+}
+
+function updatePayableAmount() {
+  if (!pendingPayment) return;
+  const discInput = document.getElementById("payDiscountInput");
+  let discount = parseFloat(discInput.value);
+  if (isNaN(discount) || discount < 0) discount = 0;
+  if (discount > pendingPayment.originalTotal) discount = pendingPayment.originalTotal;
+  const receivable = Math.max(0, +(pendingPayment.originalTotal - discount).toFixed(2));
+  document.getElementById("payReceivableTotal").textContent = `Rs. ${receivable}`;
+}
+
+function confirmPayment() {
+  if (!pendingPayment) return;
+  const discInput = document.getElementById("payDiscountInput");
+  let discount = parseFloat(discInput.value);
+  if (isNaN(discount) || discount < 0) discount = 0;
+  if (discount > pendingPayment.originalTotal) discount = pendingPayment.originalTotal;
+  const receivable = Math.max(0, +(pendingPayment.originalTotal - discount).toFixed(2));
+
+  const { id, mode } = pendingPayment;
+  closePaymentModal();
+  completeOrder(id, mode, discount, receivable);
+}
+
+function completeOrder(id, mode, discount = 0, receivable = null) {
+  const ord = orders.find(o => o.id === id);
+  if (!ord) return;
+  ord.total = receivable !== null ? receivable : ord.total;
+  ord.discount = discount;
   ord.status = "completed";
   ord.paymentMode = mode;
   ord.deliveredAt = timeStr(new Date());

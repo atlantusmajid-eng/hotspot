@@ -227,6 +227,46 @@
       </div>
     </div>
 
+    <!-- Payment Confirmation & Discount Modal -->
+    <div id="paymentModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-sm p-4 space-y-3.5 shadow-2xl">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+          <div class="flex items-center gap-2">
+            <i id="payModalIcon" class="fa-solid fa-money-bill-wave text-emerald-400"></i>
+            <h3 id="payModalTitle" class="font-bold text-sm">Confirm Payment</h3>
+          </div>
+          <button onclick="closePaymentModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+
+        <div class="bg-slate-950/70 border border-slate-800 rounded-xl p-3 space-y-1 text-xs">
+          <div class="flex justify-between"><span class="text-slate-400">Order #</span><span id="payOrderId" class="font-mono font-bold text-sky-400"></span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Customer</span><span id="payCustomer" class="font-bold text-white"></span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Payment Mode</span><span id="payModeBadge" class="font-bold text-emerald-400"></span></div>
+          <div class="flex justify-between pt-1 border-t border-slate-800 text-sm">
+            <span class="text-slate-300 font-semibold">Original Amount</span>
+            <span id="payOriginalTotal" class="font-extrabold text-white">Rs. 0</span>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="payDiscountInput" class="block text-xs font-semibold text-slate-300">Discount (Rs.)</label>
+          <input id="payDiscountInput" type="number" min="0" step="1" value="0" oninput="updatePayableAmount()" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white focus:outline-none focus:border-orange-500" />
+        </div>
+
+        <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3 flex items-center justify-between">
+          <span class="text-xs font-bold text-emerald-300">Receivable Amount</span>
+          <span id="payReceivableTotal" class="text-xl font-extrabold text-emerald-400">Rs. 0</span>
+        </div>
+
+        <div class="flex gap-2 pt-1">
+          <button onclick="closePaymentModal()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-2.5 rounded-xl text-xs transition">Cancel</button>
+          <button id="payConfirmBtn" onclick="confirmPayment()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-extrabold py-2.5 rounded-xl text-xs flex items-center justify-center gap-1.5 transition">
+            <i class="fa-solid fa-check"></i> Cash Received
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- Add Stock Modal -->
     <div id="stockModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
       <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-xs p-4 space-y-3">
