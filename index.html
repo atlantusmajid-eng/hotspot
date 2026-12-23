@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Hot Spot Pizza</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    body {
+      background: #0f172a;
+      color: #f8fafc;
+      font-family: Inter, system-ui, -apple-system, sans-serif;
+      padding-bottom: 76px;
+      -webkit-tap-highlight-color: transparent;
+      scroll-behavior: smooth;
+    }
+    .cat-banner {
+      position: relative;
+      background-size: cover;
+      background-position: center;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .cat-banner::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.90), rgba(127, 29, 29, 0.45), rgba(15, 23, 42, 0.92));
+    }
+    .cat-banner > * {
+      position: relative;
+      z-index: 1;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-7px); }
+      40%, 80% { transform: translateX(7px); }
+    }
+    .shake {
+      animation: shake 0.38s ease-in-out;
+      border-color: #ef4444 !important;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.45);
+    }
+    .tab-btn.active { color: #f97316; }
+    .chip-active { background: #f97316 !important; color: #ffffff !important; }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-slate-950/95 backdrop-blur border-b border-slate-800 px-3 py-2.5 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-orange-500 to-red-600 flex items-center justify-center text-white shadow-lg">
+        <i class="fa-solid fa-fire-flame-curved"></i>
+      </div>
+      <span class="font-extrabold text-base tracking-wide uppercase">Hot Spot Pizza</span>
+    </div>
+    <button onclick="openCart()" class="bg-gradient-to-r from-orange-500 to-red-600 hover:brightness-110 active:scale-95 text-white px-3.5 py-1.5 rounded-xl text-sm font-bold flex items-center gap-2 shadow transition">
+      <i class="fa-solid fa-cart-shopping"></i>
+      <span id="cartCount" class="bg-black/30 px-2 py-0.5 rounded-full text-xs font-extrabold">0</span>
+    </button>
+  </header>
+
+  <!-- ORDER TAB -->
+  <main id="tab-order" class="p-3 space-y-4 max-w-5xl mx-auto">
+    <div id="jumpBar" class="flex gap-2 overflow-x-auto no-scrollbar pb-1 sticky top-[57px] z-20 bg-slate-950/90 backdrop-blur py-1.5 -mx-3 px-3 border-b border-slate-800/70"></div>
+
+    <!-- Hot Sale (Top 4) -->
+    <section id="hotSaleSection" class="cat-banner p-3.5 border border-orange-500/40 shadow-xl" style="background-image:url('https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1200&q=75')">
+      <div class="flex items-center gap-2 mb-2.5">
+        <i class="fa-solid fa-fire text-orange-400"></i>
+        <h2 class="font-extrabold text-sm uppercase tracking-wider text-orange-300">Hot Sale</h2>
+      </div>
+      <div id="hotSaleGrid" class="grid grid-cols-2 gap-2.5"></div>
+    </section>
+
+    <!-- All 10 Categories -->
+    <div id="menuContainer" class="space-y-4"></div>
+  </main>
+
+  <!-- KITCHEN TAB -->
+  <main id="tab-kitchen" class="hidden p-3 space-y-3 max-w-5xl mx-auto">
+    <div class="flex items-center justify-between bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3">
+      <div class="flex items-center gap-2">
+        <i class="fa-solid fa-fire-burner text-orange-400"></i>
+        <h2 class="font-bold text-base">Pending Orders</h2>
+      </div>
+      <span id="kitchenCount" class="bg-orange-500/20 text-orange-300 text-xs font-extrabold px-3 py-1 rounded-full">0</span>
+    </div>
+    <div id="kitchenList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+  </main>
+
+  <!-- DELIVERY TAB -->
+  <main id="tab-delivery" class="hidden p-3 space-y-3 max-w-5xl mx-auto">
+    <div class="flex items-center justify-between bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3">
+      <div class="flex items-center gap-2">
+        <i class="fa-solid fa-motorcycle text-sky-400"></i>
+        <h2 class="font-bold text-base">Delivery</h2>
+      </div>
+      <span id="deliveryCount" class="bg-sky-500/20 text-sky-300 text-xs font-extrabold px-3 py-1 rounded-full">0</span>
+    </div>
+    <div id="deliveryList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+  </main>
+
+  <!-- STOCK TAB -->
+  <main id="tab-stock" class="hidden p-3 space-y-3 max-w-5xl mx-auto">
+    <div class="flex items-center justify-between bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3">
+      <div class="flex items-center gap-2">
+        <i class="fa-solid fa-boxes-stacked text-emerald-400"></i>
+        <h2 class="font-bold text-base">Stock</h2>
+      </div>
+      <button onclick="openAddStockModal()" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-plus"></i> Add
+      </button>
+    </div>
+    <div id="stockList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+  </main>
+
+  <!-- REPORTS TAB -->
+  <main id="tab-reports" class="hidden p-3 space-y-3 max-w-5xl mx-auto">
+    <div class="flex items-center justify-between flex-wrap gap-2 bg-slate-900 border border-slate-800 rounded-2xl px-4 py-3">
+      <div class="flex items-center gap-2">
+        <i class="fa-solid fa-chart-line text-amber-400"></i>
+        <h2 class="font-bold text-base">Reports</h2>
+      </div>
+      <button onclick="exportPDF()" class="bg-gradient-to-r from-red-600 to-orange-500 hover:brightness-110 active:scale-95 text-white text-xs font-bold px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-file-pdf"></i> Export PDF
+      </button>
+    </div>
+
+    <div class="flex gap-2 overflow-x-auto no-scrollbar">
+      <button onclick="setReportRange('today')" id="flt-today" class="chip-active px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 whitespace-nowrap transition">Today</button>
+      <button onclick="setReportRange('week')" id="flt-week" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 whitespace-nowrap transition">Last Week</button>
+      <button onclick="setReportRange('month')" id="flt-month" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 whitespace-nowrap transition">Last Month</button>
+      <button onclick="setReportRange('custom')" id="flt-custom" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 whitespace-nowrap transition">Custom</button>
+    </div>
+
+    <div id="customRangeBox" class="hidden grid grid-cols-2 gap-2 bg-slate-900 border border-slate-800 p-2.5 rounded-2xl">
+      <input type="date" id="customStart" onchange="renderReports()" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+      <input type="date" id="customEnd" onchange="renderReports()" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+      <div class="bg-slate-900 rounded-2xl p-3 border border-slate-800">
+        <div class="text-xs text-slate-400 flex items-center gap-1.5"><i class="fa-solid fa-coins text-amber-400"></i> Total</div>
+        <div id="kpiTotal" class="text-lg font-extrabold mt-1">Rs. 0</div>
+      </div>
+      <div class="bg-slate-900 rounded-2xl p-3 border border-slate-800">
+        <div class="text-xs text-slate-400 flex items-center gap-1.5"><i class="fa-solid fa-receipt text-orange-400"></i> Orders</div>
+        <div id="kpiOrders" class="text-lg font-extrabold mt-1">0</div>
+      </div>
+      <div class="bg-slate-900 rounded-2xl p-3 border border-slate-800">
+        <div class="text-xs text-slate-400 flex items-center gap-1.5"><i class="fa-solid fa-money-bill-wave text-emerald-400"></i> Cash</div>
+        <div id="kpiCash" class="text-lg font-extrabold mt-1 text-emerald-400">Rs. 0</div>
+      </div>
+      <div class="bg-slate-900 rounded-2xl p-3 border border-slate-800">
+        <div class="text-xs text-slate-400 flex items-center gap-1.5"><i class="fa-solid fa-mobile-screen text-sky-400"></i> Easypaisa</div>
+        <div id="kpiEasy" class="text-lg font-extrabold mt-1 text-sky-400">Rs. 0</div>
+      </div>
+    </div>
+
+    <div class="bg-slate-900 rounded-2xl p-3.5 border border-slate-800">
+      <div class="h-48 w-full">
+        <canvas id="salesChart"></canvas>
+      </div>
+    </div>
+
+    <div class="flex gap-2 bg-slate-900 border border-slate-800 p-1 rounded-2xl">
+      <button onclick="setReportView('orders')" id="viewOrdersBtn" class="flex-1 py-2 rounded-xl text-xs font-bold bg-orange-500 text-white transition">Orders</button>
+      <button onclick="setReportView('items')" id="viewItemsBtn" class="flex-1 py-2 rounded-xl text-xs font-bold text-slate-300 transition">Items</button>
+    </div>
+
+    <div id="reportOrdersList" class="space-y-2.5"></div>
+    <div id="reportItemsList" class="hidden space-y-2"></div>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-slate-950/95 backdrop-blur border-t border-slate-800 grid grid-cols-5 h-16">
+    <button onclick="switchTab('order')" id="nav-order" class="tab-btn active flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-slate-400">
+      <i class="fa-solid fa-utensils text-base"></i><span>Order</span>
+    </button>
+    <button onclick="switchTab('kitchen')" id="nav-kitchen" class="tab-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-slate-400 relative">
+      <i class="fa-solid fa-fire-burner text-base"></i><span>Kitchen</span>
+      <span id="badgeKitchen" class="hidden absolute top-1.5 right-4 bg-orange-500 text-white text-[9px] font-extrabold px-1.5 rounded-full">0</span>
+    </button>
+    <button onclick="switchTab('delivery')" id="nav-delivery" class="tab-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-slate-400 relative">
+      <i class="fa-solid fa-motorcycle text-base"></i><span>Delivery</span>
+      <span id="badgeDelivery" class="hidden absolute top-1.5 right-4 bg-sky-500 text-white text-[9px] font-extrabold px-1.5 rounded-full">0</span>
+    </button>
+    <button onclick="switchTab('stock')" id="nav-stock" class="tab-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-slate-400 relative">
+      <i class="fa-solid fa-boxes-stacked text-base"></i><span>Stock</span>
+      <span id="badgeStock" class="hidden absolute top-1.5 right-5 bg-red-600 text-white text-[9px] font-extrabold px-1.5 rounded-full">!</span>
+    </button>
+    <button onclick="switchTab('reports')" id="nav-reports" class="tab-btn flex flex-col items-center justify-center gap-1 text-[11px] font-semibold text-slate-400">
+      <i class="fa-solid fa-chart-line text-base"></i><span>Reports</span>
+    </button>
+  </nav>
+
+  <!-- Cart Modal -->
+  <div id="cartModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="bg-slate-900 border border-slate-700 w-full sm:max-w-md rounded-t-2xl sm:rounded-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="p-3.5 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <i class="fa-solid fa-bag-shopping text-orange-400"></i>
+          <span class="font-bold text-sm">Cart</span>
+        </div>
+        <button onclick="closeCart()" class="text-slate-400 hover:text-white px-2"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div id="editingBanner" class="hidden bg-amber-500/20 border-b border-amber-500/40 px-3.5 py-2 flex items-center justify-between text-xs text-amber-300">
+        <span id="editingText" class="font-bold"></span>
+        <button onclick="cancelEdit()" class="underline font-bold">Cancel</button>
+      </div>
+
+      <div class="p-3.5 space-y-2 border-b border-slate-800">
+        <input id="custName" type="text" placeholder="Customer Name *" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm focus:outline-none focus:border-orange-500 transition" />
+        <div class="grid grid-cols-2 gap-2">
+          <input id="custAddress" type="text" placeholder="Address (optional)" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-orange-500 transition" />
+          <input id="custPhone" type="tel" placeholder="Phone (optional)" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs focus:outline-none focus:border-orange-500 transition" />
+        </div>
+      </div>
+
+      <div id="cartItems" class="p-3.5 overflow-y-auto space-y-2 flex-1"></div>
+
+      <div class="p-3.5 border-t border-slate-800 space-y-2.5 bg-slate-950/60">
+        <div class="flex items-center justify-between font-bold">
+          <span class="text-slate-400 text-sm">Total</span>
+          <span id="cartTotal" class="text-orange-400 text-xl font-extrabold">Rs. 0</span>
+        </div>
+        <button onclick="submitOrder()" id="sendOrderBtn" class="w-full bg-gradient-to-r from-orange-500 to-red-600 hover:brightness-110 active:scale-95 text-white font-extrabold py-3 rounded-xl flex items-center justify-center gap-2 text-sm transition">
+          <i class="fa-solid fa-paper-plane"></i> Send Order
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Stock Modal -->
+  <div id="stockModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-xs p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-box text-emerald-400"></i> Stock</h3>
+        <button onclick="closeAddStockModal()" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <input id="newStockName" type="text" placeholder="Name" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+      <div class="grid grid-cols-2 gap-2">
+        <input id="newStockQty" type="number" placeholder="Qty" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+        <input id="newStockUnit" type="text" placeholder="Unit" class="bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+      </div>
+      <input id="newStockMin" type="number" placeholder="Alert limit" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm" />
+      <button onclick="saveNewStock()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-sm">Save</button>
+    </div>
+  </div>
+
+  <script>
+    const MENU = [
+      {
+        id: "traditional",
+        title: "Traditional Pizza",
+        icon: "fa-pizza-slice",
+        type: "pizza",
+        img: "https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1000&q=75",
+        items: [
+          { id: "t1", name: "Chicken Tikka BBQ", sizes: { S: 500, M: 900, L: 1200 }, ing: { chicken: 1, dough: 1, cheese: 1 } },
+          { id: "t2", name: "Chicken Fajita", sizes: { S: 500, M: 900, L: 1200 }, ing: { chicken: 1, dough: 1, cheese: 1 } },
+          { id: "t3", name: "Chicken Achari", sizes: { S: 500, M: 900, L: 1200 }, ing: { chicken: 1, dough: 1, cheese: 1 } },
+          { id: "t4", name: "Hot & Spicy", sizes: { S: 500, M: 900, L: 1200 }, ing: { chicken: 1, dough: 1, cheese: 1 } },
+          { id: "t5", name: "Chicken Supreme", sizes: { S: 500, M: 900, L: 1200 }, ing: { chicken: 1, dough: 1, cheese: 1 } },
+          { id: "t6", name: "Chicken Lover", sizes: { S: 500, M: 900, L: 1200 }, ing: { chicken: 1, dough: 1, cheese: 1 } },
+          { id: "t7", name: "Vegetable Pizza", sizes: { S: 500, M: 900, L: 1200 }, ing: { dough: 1, cheese: 1 } },
+          { id: "t8", name: "Cheese Lovers", sizes: { S: 500, M: 900, L: 1200 }, ing: { dough: 1, cheese: 2 } }
+        ]
+      },
+      {
+        id: "premium",
+        title: "Premium Pizza",
+        icon: "fa-crown",
+        type: "pizza",
+        img: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?auto=format&fit=crop&w=1000&q=75",
+        items: [
+          { id: "p1", name: "Malai Boti Special", sizes: { S: 700, M: 1200, L: 1500 }, ing: { chicken: 1, dough: 1, cheese: 2 } },
+          { id: "p2", name: "Hotspots Special", sizes: { S: 700, M: 1200, L: 1500 }, ing: { chicken: 1, dough: 1, cheese: 2 } },
+          { id: "p3", name: "Royal Crust Pizza", sizes: { S: 650, M: 1100, L: 1500 }, ing: { chicken: 1, dough: 1, cheese: 2 } },
+          { id: "p4", name: "Kabab Pizza", sizes: { S: 700, M: 1200, L: 1500 }, ing: { chicken: 1, dough: 1, cheese: 2 } },
+          { id: "p5", name: "Staff Kabab Pizza", sizes: { S: 700, M: 1200, L: 1500 }, ing: { chicken: 1, dough: 1, cheese: 2 } },
+          { id: "p6", name: "Chicken Lazar.ia", sizes: { S: 700, M: 1200, L: 1500 }, ing: { chicken: 1, dough: 1, cheese: 2 } },
+          { id: "p7", name: "Extra Topping", sizes: { S: 50, M: 100, L: 150 }, ing: { cheese: 1 } }
+        ]
+      },
+      {
+        id: "shawarma",
+        title: "Shawarma",
+        icon: "fa-bread-slice",
+        type: "square",
+        img: "https://images.unsplash.com/photo-1529006557810-274b9b2fc783?auto=format&fit=crop&w=1000&q=75",
+        items: [
+          { id: "s1", name: "Shawarma", price: 250, ing: { chicken: 1, pita: 1 } },
+          { id: "s2", name: "Cheese Shawarma", price: 250, ing: { chicken: 1, pita: 1, cheese: 1 } },
+          { id: "s3", name: "Zinger Shawarma", price: 350, ing: { chicken: 1, pita: 1 } },
+          { id: "s4", name: "Cheese Zinger Shawarma", price: 350, ing: { chicken: 1, pita: 1, cheese: 1 } }
+        ]
+      },
+      {
+        id: "nuggets",
+        title: "Nuggets",
+        icon: "fa-drumstick-bite",
+        type: "square",
+        img: "https://images.unsplash.com/photo-1562967914-608f82629710?auto=format&fit=crop&w=1000&q=75",
+        items: [
+          { id: "n1", name: "5 Nuggets", price: 250, ing: { chicken: 1 } },
+          { id: "n2", name: "10 Nuggets", price: 500, ing: { chicken: 2 } }
+        ]
+      },
+      {
+        id: "wings",
+        title: "Wings",
+        icon: "fa-pepper-hot",
+        type: "square",
+        img: "https://images.unsplash.com/photo-1608039755401-742074f0548d?auto=format&fit=crop&w=1000&q=75",
+        items: [
+          { id: "w1", name: "5 Hot Wings", price: 300, ing: { chicken: 1 } },
+          { id: "w2", name: "10 Hot Wings", price: 600, ing: { chicken: 2 } }
+        ]
+      },
+      {
+        id: "burger",
+        title: "Burger",
+        icon: "fa-burger",
+        type: "square",
+        img: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=1000&q=75",
+        items: [
+          { id: "b1", name: "Zinger Burger", price: 300, ing: { chicken: 1, bun: 1 } },
+          { id: "b2", name: "Zinger Cheese Burger", price: 350, ing: { chicken: 1, bun: 1, cheese: 1 } },
+          { id: "b3", name: "Tower Burger", price: 400, ing: { chicken: 2, bun: 1, cheese: 1 } },
+          { id: "b4", name: "Chicken Burger", price: 250, ing: { chicken: 1, bun: 1 } }
+        ]
+      },
+      {
+        id: "fries",
+        title: "Fries",
+        icon: "fa-utensils",
+        type: "square",
+        img: "https://images.unsplash.com/photo-1576107232684-1279f390859f?auto=format&fit=crop&w=1000&q=75",
+        items: [
+          { id: "f1", name: "Fries", price: 250, ing: { fries: 1 } },
+          { id: "f2", name: "Mayo BBQ Fries", price: 400, ing: { fries: 1, cheese: 1 } },
+          { id: "f3", name: "Cheese BBQ Fries", price: 450, ing: { fries: 1, cheese: 1 } }
+        ]
+      },
+      {
+        id: "paratha",
+        title: "Paratha Roll",
+        icon: "fa-bacon",
+        type: "square",
+        img: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?auto=format&fit=crop&w=1000&q=75",
+        items: [
+          { id: "pr1", name: "Chicken Paratha", price: 250, ing: { chicken: 1 } },
+          { id: "pr2", name: "Zinger Paratha", price: 300, ing: { chicken: 1 } },
+          { id: "pr3", name: "Drum Stick", price: 200, ing: { chicken: 1 } },
+          { id: "pr4", name: "Fries Simple", price: 250, ing: { fries: 1 } },
+          { id: "pr5", name: "Loaded Fries", price: 400, ing: { fries: 1, cheese: 1 } }
+        ]
+      },
+      {
+        id: "deals",
+        title: "Mufta Deals",
+        icon: "fa-tags",
+        type: "square",
+        img: "https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1000&q=75",
+        items: [
+          { id: "d1", name: "D.1 - 3 Zinger + 1 Ltr", price: 1000, ing: { chicken: 3, bun: 3, drink: 1 } },
+          { id: "d2", name: "D.2 - 2 Zinger + 2 Paratha + 1 Ltr", price: 1200, ing: { chicken: 4, bun: 2, drink: 1 } },
+          { id: "d3", name: "D.3 - S.Pizza + 5 Nug + 0.5 Ltr", price: 850, ing: { chicken: 2, dough: 1, drink: 1 } },
+          { id: "d4", name: "D.4 - 2 L.Pizza + 1.5 Ltr", price: 2450, ing: { chicken: 2, dough: 2, cheese: 2, drink: 1 } },
+          { id: "d5", name: "D.5 - M.Pizza + H.Pasta + 1 Ltr", price: 1400, ing: { chicken: 1, dough: 1, cheese: 1, drink: 1 } }
+        ]
+      },
+      {
+        id: "drinks",
+        title: "Drinks",
+        icon: "fa-bottle-water",
+        type: "square",
+        img: "https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=1000&q=75",
+        items: [
+          { id: "dr1", name: "Drink 250 ml", price: 60, ing: { drink: 1 } },
+          { id: "dr2", name: "Drink 500 ml", price: 100, ing: { drink: 1 } },
+          { id: "dr3", name: "Drink 1 Liter", price: 150, ing: { drink: 1 } },
+          { id: "dr4", name: "Drink 1.5 Liter", price: 200, ing: { drink: 1 } }
+        ]
+      }
+    ];
+
+    const DEFAULT_STOCK = [
+      { key: "chicken", name: "Chicken", qty: 40, unit: "portions", min: 10 },
+      { key: "dough", name: "Pizza Dough", qty: 30, unit: "pcs", min: 8 },
+      { key: "cheese", name: "Mozzarella Cheese", qty: 35, unit: "portions", min: 10 },
+      { key: "bun", name: "Burger Buns", qty: 40, unit: "pcs", min: 10 },
+      { key: "pita", name: "Shawarma Bread", qty: 40, unit: "pcs", min: 10 },
+      { key: "fries", name: "Potato Fries", qty: 30, unit: "packs", min: 8 },
+      { key: "drink", name: "Cold Drinks", qty: 50, unit: "bottles", min: 12 }
+    ];
+
+    let orders = JSON.parse(localStorage.getItem("hs_orders_v2") || "[]");
+    let stock = JSON.parse(localStorage.getItem("hs_stock_v2") || JSON.stringify(DEFAULT_STOCK));
+    let cart = [];
+    let editingOrderId = null;
+    let reportRange = "today";
+    let reportView = "orders";
+    let chartInstance = null;
+
+    function saveData() {
+      localStorage.setItem("hs_orders_v2", JSON.stringify(orders));
+      localStorage.setItem("hs_stock_v2", JSON.stringify(stock));
+      updateBadges();
+    }
+
+    function pad(n) { return String(n).padStart(2, "0"); }
+    function pad3(n) { return String(n).padStart(3, "0"); }
+    function dateCode(d = new Date()) { return `${pad(d.getDate())}${pad(d.getMonth() + 1)}${String(d.getFullYear()).slice(-2)}`; }
+    function isoDate(d = new Date()) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+    function timeStr(d = new Date()) { return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); }
+
+    function nextOrderNumber() {
+      const code = dateCode(new Date());
+      const todays = orders.filter(o => o.id && o.id.endsWith("-" + code));
+      let maxSeq = 0;
+      todays.forEach(o => {
+        const seq = parseInt(o.id.split("-")[0], 10);
+        if (seq > maxSeq) maxSeq = seq;
+      });
+      return `${pad3(maxSeq + 1)}-${code}`;
+    }
+
+    function findMenuItem(itemId) {
+      for (const cat of MENU) {
+        for (const it of cat.items) {
+          if (it.id === itemId) return it;
+        }
+      }
+      return null;
+    }
+
+    function adjustStock(items, sign) {
+      items.forEach(ci => {
+        const ref = findMenuItem(ci.menuId);
+        if (!ref || !ref.ing) return;
+        Object.entries(ref.ing).forEach(([k, v]) => {
+          const s = stock.find(x => x.key === k);
+          if (s) s.qty = Math.max(0, +(s.qty + sign * v * ci.qty).toFixed(2));
+        });
+      });
+    }
+
+    function updateBadges() {
+      const p = orders.filter(o => o.status === "pending").length;
+      const r = orders.filter(o => o.status === "ready").length;
+      const low = stock.some(s => s.qty <= s.min);
+      const bk = document.getElementById("badgeKitchen");
+      const bd = document.getElementById("badgeDelivery");
+      const bs = document.getElementById("badgeStock");
+      bk.textContent = p; bk.classList.toggle("hidden", p === 0);
+      bd.textContent = r; bd.classList.toggle("hidden", r === 0);
+      bs.classList.toggle("hidden", !low);
+    }
+
+    function addToCart(menuId, name, price, sizeLabel = "") {
+      const fullName = sizeLabel ? `${name} (${sizeLabel})` : name;
+      const existing = cart.find(c => c.menuId === menuId && c.name === fullName);
+      if (existing) existing.qty += 1;
+      else cart.push({ menuId, name: fullName, price, qty: 1 });
+      updateCartBadge();
+    }
+
+    function updateCartBadge() {
+      document.getElementById("cartCount").textContent = cart.reduce((a, b) => a + b.qty, 0);
+    }
+
+    function renderMenu() {
+      document.getElementById("jumpBar").innerHTML = MENU.map(c =>
+        `<a href="#sec-${c.id}" class="shrink-0 bg-slate-900 hover:bg-slate-800 text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-1.5 border border-slate-700">
+          <i class="fa-solid ${c.icon} text-orange-400"></i>${c.title}
+        </a>`
+      ).join("");
+
+      document.getElementById("menuContainer").innerHTML = MENU.map(cat => {
+        const body = cat.type === "pizza"
+          ? `<div class="space-y-2">
+              ${cat.items.map(it => `
+                <div class="bg-slate-950/85 backdrop-blur border border-white/10 rounded-xl p-2.5 flex items-center justify-between gap-2">
+                  <div class="font-semibold text-sm">${it.name}</div>
+                  <div class="flex gap-1.5 shrink-0">
+                    ${Object.entries(it.sizes).map(([sz, pr]) =>
+                      `<button onclick="addToCart('${it.id}','${it.name}',${pr},'${sz}')" class="bg-orange-500 hover:bg-orange-600 active:scale-95 text-white text-[11px] font-bold px-2.5 py-1.5 rounded-lg transition">
+                        ${sz} ${pr}
+                      </button>`
+                    ).join("")}
+                  </div>
+                </div>`).join("")}
+            </div>`
+          : `<div class="grid grid-cols-2 gap-2.5">
+              ${cat.items.map(it => `
+                <div class="bg-slate-950/85 backdrop-blur border border-white/10 rounded-xl p-3 flex flex-col justify-between aspect-square">
+                  <div class="font-bold text-sm leading-snug">${it.name}</div>
+                  <button onclick="addToCart('${it.id}','${it.name}',${it.price})" class="w-full bg-orange-500 hover:bg-orange-600 active:scale-95 text-white font-extrabold text-sm py-2 rounded-xl transition">
+                    Rs. ${it.price}
+                  </button>
+                </div>`).join("")}
+            </div>`;
+
+        return `
+          <section id="sec-${cat.id}" class="cat-banner p-3.5 border border-slate-700/70 shadow-lg" style="background-image:url('${cat.img}')">
+            <div class="flex items-center gap-2 mb-3">
+              <i class="fa-solid ${cat.icon} text-orange-400"></i>
+              <h2 class="font-extrabold text-base text-white">${cat.title}</h2>
+            </div>
+            ${body}
+          </section>`;
+      }).join("");
+
+      renderHotSale();
+    }
+
+    function renderHotSale() {
+      const counts = {};
+      orders.forEach(o => o.items.forEach(it => { counts[it.menuId] = (counts[it.menuId] || 0) + it.qty; }));
+      let top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([id]) => findMenuItem(id)).filter(Boolean);
+      const fallback = ["b1", "s1", "t1", "d1"].map(findMenuItem).filter(Boolean);
+      fallback.forEach(f => { if (top.length < 4 && !top.some(x => x.id === f.id)) top.push(f); });
+
+      document.getElementById("hotSaleGrid").innerHTML = top.map(it => {
+        const pr = it.price || (it.sizes ? it.sizes.S : 0);
+        const sz = it.sizes ? "S" : "";
+        return `
+          <div class="bg-slate-950/90 border border-orange-500/30 rounded-xl p-2.5 flex flex-col justify-between">
+            <div class="font-bold text-xs leading-tight mb-2">${it.name}</div>
+            <button onclick="addToCart('${it.id}','${it.name}',${pr},'${sz}')" class="w-full bg-orange-500 hover:bg-orange-600 active:scale-95 text-white text-xs font-extrabold py-1.5 rounded-lg transition">
+              Rs. ${pr}${sz ? " (" + sz + ")" : ""}
+            </button>
+          </div>`;
+      }).join("");
+    }
+
+    function openCart() { document.getElementById("cartModal").classList.remove("hidden"); renderCart(); }
+    function closeCart() { document.getElementById("cartModal").classList.add("hidden"); }
+
+    function renderCart() {
+      const list = document.getElementById("cartItems");
+      const banner = document.getElementById("editingBanner");
+      const btn = document.getElementById("sendOrderBtn");
+      if (editingOrderId) {
+        banner.classList.remove("hidden");
+        document.getElementById("editingText").textContent = `#${editingOrderId}`;
+        btn.innerHTML = `<i class="fa-solid fa-check"></i> Update Order`;
+      } else {
+        banner.classList.add("hidden");
+        btn.innerHTML = `<i class="fa-solid fa-paper-plane"></i> Send Order`;
+      }
+
+      if (!cart.length) {
+        list.innerHTML = `<div class="text-center text-slate-600 py-8"><i class="fa-solid fa-cart-arrow-down text-3xl"></i></div>`;
+        document.getElementById("cartTotal").textContent = "Rs. 0";
+        return;
+      }
+
+      list.innerHTML = cart.map((c, idx) => `
+        <div class="bg-slate-800 rounded-xl p-2.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-sm font-semibold truncate">${c.name}</div>
+            <div class="text-xs text-orange-400 font-bold">Rs. ${c.price * c.qty}</div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button onclick="chgQty(${idx},-1)" class="w-7 h-7 rounded-lg bg-slate-700 hover:bg-slate-600"><i class="fa-solid fa-minus text-xs"></i></button>
+            <span class="w-5 text-center text-sm font-bold">${c.qty}</span>
+            <button onclick="chgQty(${idx},1)" class="w-7 h-7 rounded-lg bg-slate-700 hover:bg-slate-600"><i class="fa-solid fa-plus text-xs"></i></button>
+            <button onclick="removeCartItem(${idx})" class="w-7 h-7 rounded-lg bg-red-500/20 text-red-400"><i class="fa-solid fa-trash text-xs"></i></button>
+          </div>
+        </div>`).join("");
+
+      document.getElementById("cartTotal").textContent = `Rs. ${cart.reduce((a, b) => a + b.price * b.qty, 0)}`;
+    }
+
+    function chgQty(idx, delta) { cart[idx].qty += delta; if (cart[idx].qty <= 0) cart.splice(idx, 1); updateCartBadge(); renderCart(); }
+    function removeCartItem(idx) { cart.splice(idx, 1); updateCartBadge(); renderCart(); }
+
+    function submitOrder() {
+      const nameInput = document.getElementById("custName");
+      const name = nameInput.value.trim();
+      if (!name) {
+        nameInput.classList.remove("shake");
+        void nameInput.offsetWidth;
+        nameInput.classList.add("shake");
+        nameInput.focus();
+        return;
+      }
+      if (!cart.length) return;
+
+      const address = document.getElementById("custAddress").value.trim();
+      const phone = document.getElementById("custPhone").value.trim();
+      const total = cart.reduce((a, b) => a + b.price * b.qty, 0);
+
+      if (editingOrderId) {
+        const ord = orders.find(o => o.id === editingOrderId);
+        if (ord) {
+          adjustStock(ord.items, +1);
+          ord.customer = name;
+          ord.address = address;
+          ord.phone = phone;
+          ord.items = JSON.parse(JSON.stringify(cart));
+          ord.total = total;
+          adjustStock(ord.items, -1);
+        }
+        editingOrderId = null;
+      } else {
+        const now = new Date();
+        const ord = {
+          id: nextOrderNumber(),
+          date: isoDate(now),
+          customer: name,
+          address,
+          phone,
+          items: JSON.parse(JSON.stringify(cart)),
+          total,
+          status: "pending",
+          paymentMode: null,
+          receivedAt: timeStr(now),
+          readyAt: null,
+          deliveredAt: null
+        };
+        orders.unshift(ord);
+        adjustStock(ord.items, -1);
+      }
+
+      cart = [];
+      nameInput.value = "";
+      document.getElementById("custAddress").value = "";
+      document.getElementById("custPhone").value = "";
+      updateCartBadge();
+      saveData();
+      closeCart();
+      renderHotSale();
+      renderKitchen();
+      renderDelivery();
+      renderStock();
+    }
+
+    function editOrder(id) {
+      const ord = orders.find(o => o.id === id);
+      if (!ord) return;
+      editingOrderId = ord.id;
+      cart = JSON.parse(JSON.stringify(ord.items));
+      document.getElementById("custName").value = ord.customer || "";
+      document.getElementById("custAddress").value = ord.address || "";
+      document.getElementById("custPhone").value = ord.phone || "";
+      updateCartBadge();
+      openCart();
+    }
+
+    function cancelEdit() {
+      editingOrderId = null;
+      cart = [];
+      document.getElementById("custName").value = "";
+      document.getElementById("custAddress").value = "";
+      document.getElementById("custPhone").value = "";
+      updateCartBadge();
+      renderCart();
+    }
+
+    function renderKitchen() {
+      const pending = orders.filter(o => o.status === "pending");
+      document.getElementById("kitchenCount").textContent = pending.length;
+      const list = document.getElementById("kitchenList");
+      if (!pending.length) {
+        list.innerHTML = `<div class="col-span-full text-center text-slate-600 py-10"><i class="fa-solid fa-check-double text-3xl"></i></div>`;
+        return;
+      }
+      list.innerHTML = pending.map(o => `
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-start justify-between">
+            <div>
+              <div class="text-xs font-mono text-orange-400 font-bold">#${o.id}</div>
+              <div class="font-bold text-sm">${o.customer}</div>
+              ${o.address ? `<div class="text-xs text-slate-400"><i class="fa-solid fa-location-dot mr-1"></i>${o.address}</div>` : ""}
+            </div>
+            <div class="text-xs text-slate-400"><i class="fa-regular fa-clock mr-1"></i>${o.receivedAt}</div>
+          </div>
+          <div class="border-t border-slate-800 pt-2 space-y-1 text-sm">
+            ${o.items.map(i => `<div class="flex justify-between"><span>${i.qty}x ${i.name}</span><span class="text-slate-400">Rs. ${i.price * i.qty}</span></div>`).join("")}
+          </div>
+          <div class="flex gap-2 pt-1">
+            <button onclick="editOrder('${o.id}')" class="bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+              <i class="fa-solid fa-pen"></i> Edit
+            </button>
+            <button onclick="markReady('${o.id}')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-check"></i> Ready
+            </button>
+          </div>
+        </div>`).join("");
+    }
+
+    function markReady(id) {
+      const ord = orders.find(o => o.id === id);
+      if (!ord) return;
+      ord.status = "ready";
+      ord.readyAt = timeStr(new Date());
+      saveData(); renderKitchen(); renderDelivery();
+    }
+
+    function renderDelivery() {
+      const ready = orders.filter(o => o.status === "ready");
+      document.getElementById("deliveryCount").textContent = ready.length;
+      const list = document.getElementById("deliveryList");
+      if (!ready.length) {
+        list.innerHTML = `<div class="col-span-full text-center text-slate-600 py-10"><i class="fa-solid fa-box-open text-3xl"></i></div>`;
+        return;
+      }
+      list.innerHTML = ready.map(o => `
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
+          <div class="flex items-start justify-between">
+            <div>
+              <div class="text-xs font-mono text-sky-400 font-bold">#${o.id}</div>
+              <div class="font-bold text-sm">${o.customer}</div>
+              ${o.address ? `<div class="text-xs text-slate-300"><i class="fa-solid fa-location-dot mr-1"></i>${o.address}</div>` : ""}
+              ${o.phone ? `<div class="text-xs text-sky-400"><i class="fa-solid fa-phone mr-1"></i>${o.phone}</div>` : ""}
+            </div>
+            <div class="text-right">
+              <div class="font-extrabold text-orange-400">Rs. ${o.total}</div>
+              <div class="text-[11px] text-slate-400">${o.readyAt || ""}</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button onclick="completeOrder('${o.id}','Cash')" class="bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-money-bill-wave"></i> Cash
+            </button>
+            <button onclick="completeOrder('${o.id}','Easypaisa')" class="bg-sky-600 hover:bg-sky-700 text-white py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-mobile-screen"></i> Easypaisa
+            </button>
+          </div>
+        </div>`).join("");
+    }
+
+    function completeOrder(id, mode) {
+      const ord = orders.find(o => o.id === id);
+      if (!ord) return;
+      ord.status = "completed";
+      ord.paymentMode = mode;
+      ord.deliveredAt = timeStr(new Date());
+      saveData(); renderDelivery(); renderReports();
+    }
+
+    function renderStock() {
+      document.getElementById("stockList").innerHTML = stock.map((s, idx) => {
+        const low = s.qty <= s.min;
+        return `
+          <div class="bg-slate-900 border ${low ? "border-red-500/70" : "border-slate-800"} rounded-2xl p-3.5 flex items-center justify-between">
+            <div>
+              <div class="font-semibold text-sm flex items-center gap-1.5">
+                ${low ? `<i class="fa-solid fa-triangle-exclamation text-red-400"></i>` : ""}
+                ${s.name}
+              </div>
+              <div class="text-xs ${low ? "text-red-400 font-bold" : "text-slate-400"}">${s.qty} ${s.unit}</div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button onclick="adjStockManual(${idx},-1)" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700"><i class="fa-solid fa-minus text-xs"></i></button>
+              <button onclick="adjStockManual(${idx},1)" class="w-8 h-8 rounded-xl bg-emerald-600 hover:bg-emerald-700"><i class="fa-solid fa-plus text-xs"></i></button>
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function adjStockManual(idx, delta) { stock[idx].qty = Math.max(0, stock[idx].qty + delta); saveData(); renderStock(); }
+    function openAddStockModal() { document.getElementById("stockModal").classList.remove("hidden"); }
+    function closeAddStockModal() { document.getElementById("stockModal").classList.add("hidden"); }
+    function saveNewStock() {
+      const name = document.getElementById("newStockName").value.trim();
+      const qty = parseFloat(document.getElementById("newStockQty").value) || 0;
+      const unit = document.getElementById("newStockUnit").value.trim() || "pcs";
+      const min = parseFloat(document.getElementById("newStockMin").value) || 5;
+      if (!name) return;
+      stock.push({ key: name.toLowerCase().replace(/\s+/g, "_"), name, qty, unit, min });
+      saveData(); closeAddStockModal(); renderStock();
+    }
+
+    function setReportRange(r) {
+      reportRange = r;
+      ["today", "week", "month", "custom"].forEach(k => document.getElementById("flt-" + k).classList.toggle("chip-active", k === r));
+      document.getElementById("customRangeBox").classList.toggle("hidden", r !== "custom");
+      renderReports();
+    }
+
+    function setReportView(v) {
+      reportView = v;
+      document.getElementById("viewOrdersBtn").className = `flex-1 py-2 rounded-xl text-xs font-bold transition ${v === "orders" ? "bg-orange-500 text-white" : "text-slate-300"}`;
+      document.getElementById("viewItemsBtn").className = `flex-1 py-2 rounded-xl text-xs font-bold transition ${v === "items" ? "bg-orange-500 text-white" : "text-slate-300"}`;
+      document.getElementById("reportOrdersList").classList.toggle("hidden", v !== "orders");
+      document.getElementById("reportItemsList").classList.toggle("hidden", v !== "items");
+    }
+
+    function getFilteredOrders() {
+      const completed = orders.filter(o => o.status === "completed");
+      const now = new Date();
+      const todayIso = isoDate(now);
+      if (reportRange === "today") return completed.filter(o => o.date === todayIso);
+      if (reportRange === "week") { const d = new Date(now); d.setDate(d.getDate() - 6); return completed.filter(o => o.date >= isoDate(d) && o.date <= todayIso); }
+      if (reportRange === "month") { const d = new Date(now); d.setDate(d.getDate() - 29); return completed.filter(o => o.date >= isoDate(d) && o.date <= todayIso); }
+      const s = document.getElementById("customStart").value;
+      const e = document.getElementById("customEnd").value;
+      return completed.filter(o => (!s || o.date >= s) && (!e || o.date <= e));
+    }
+
+    function renderReports() {
+      const list = getFilteredOrders();
+      const total = list.reduce((a, b) => a + b.total, 0);
+      const cash = list.filter(o => o.paymentMode === "Cash").reduce((a, b) => a + b.total, 0);
+      const easy = list.filter(o => o.paymentMode === "Easypaisa").reduce((a, b) => a + b.total, 0);
+
+      document.getElementById("kpiTotal").textContent = `Rs. ${total}`;
+      document.getElementById("kpiOrders").textContent = list.length;
+      document.getElementById("kpiCash").textContent = `Rs. ${cash}`;
+      document.getElementById("kpiEasy").textContent = `Rs. ${easy}`;
+
+      document.getElementById("reportOrdersList").innerHTML = list.length ? list.map(o => `
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 text-xs space-y-1.5">
+          <div class="flex items-start justify-between">
+            <div>
+              <div class="font-mono text-orange-400 font-bold">#${o.id}</div>
+              <div class="text-sm font-bold text-white">${o.customer}</div>
+            </div>
+            <div class="text-right">
+              <div class="text-sm font-extrabold text-emerald-400">Rs. ${o.total}</div>
+              <span class="px-2 py-0.5 rounded bg-slate-800 text-[10px]">${o.paymentMode}</span>
+            </div>
+          </div>
+          <div class="text-slate-300">${o.items.map(i => `${i.qty}x ${i.name}`).join(", ")}</div>
+          <div class="border-t border-slate-800 pt-1.5 text-[11px] text-slate-400 space-y-0.5">
+            <div><i class="fa-solid fa-inbox w-4 text-orange-400"></i> ${o.receivedAt || "-"}</div>
+            <div><i class="fa-solid fa-fire-burner w-4 text-amber-400"></i> ${o.readyAt || "-"}</div>
+            <div><i class="fa-solid fa-check-double w-4 text-emerald-400"></i> ${o.deliveredAt || "-"}</div>
+          </div>
+        </div>`).join("") : `<div class="text-center text-slate-600 py-6"><i class="fa-solid fa-chart-simple text-2xl"></i></div>`;
+
+      const itemMap = {};
+      list.forEach(o => o.items.forEach(i => {
+        if (!itemMap[i.name]) itemMap[i.name] = { qty: 0, rev: 0 };
+        itemMap[i.name].qty += i.qty;
+        itemMap[i.name].rev += i.price * i.qty;
+      }));
+      const itemRows = Object.entries(itemMap).sort((a, b) => b[1].rev - a[1].rev);
+      document.getElementById("reportItemsList").innerHTML = itemRows.length ? itemRows.map(([name, d]) => `
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center justify-between text-sm">
+          <div>
+            <div class="font-semibold">${name}</div>
+            <div class="text-xs text-slate-400">Qty: ${d.qty}</div>
+          </div>
+          <div class="font-extrabold text-orange-400">Rs. ${d.rev}</div>
+        </div>`).join("") : `<div class="text-center text-slate-600 py-6"><i class="fa-solid fa-list text-2xl"></i></div>`;
+
+      const byDate = {};
+      list.forEach(o => { byDate[o.date] = (byDate[o.date] || 0) + o.total; });
+      const labels = Object.keys(byDate).sort();
+      const values = labels.map(l => byDate[l]);
+      const ctx = document.getElementById("salesChart").getContext("2d");
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels: labels.length ? labels : [isoDate()],
+          datasets: [{
+            label: "Sales (Rs.)",
+            data: values.length ? values : [0],
+            borderColor: "#f97316",
+            backgroundColor: "rgba(249,115,22,0.18)",
+            tension: 0.35,
+            fill: true
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { color: "rgba(148,163,184,0.1)" } },
+            y: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { color: "rgba(148,163,184,0.1)" }, beginAtZero: true }
+          }
+        }
+      });
+    }
+
+    async function exportPDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const now = new Date();
+      const dStr = `${pad(now.getDate())}-${pad(now.getMonth() + 1)}-${now.getFullYear()}`;
+      const fileName = `DSR(${dStr}).pdf`;
+      const list = getFilteredOrders();
+
+      doc.setFontSize(16);
+      doc.text("Hot Spot Pizza - Daily Sales Report", 14, 15);
+      doc.setFontSize(10);
+      doc.text(`Date: ${dStr}   |   Orders: ${list.length}   |   Total: Rs. ${list.reduce((a, b) => a + b.total, 0)}`, 14, 22);
+
+      const rows = list.map(o => [
+        o.id,
+        o.customer,
+        o.items.map(i => `${i.qty}x ${i.name}`).join(", "),
+        `${o.receivedAt || "-"}\n${o.readyAt || "-"}\n${o.deliveredAt || "-"}`,
+        `Rs. ${o.total}`,
+        o.paymentMode || "-"
+      ]);
+
+      doc.autoTable({
+        startY: 28,
+        head: [["Order #", "Customer", "Items", "Times (R/Rd/D)", "Amount", "Mode"]],
+        body: rows,
+        styles: { fontSize: 8, cellPadding: 2 },
+        headStyles: { fillColor: [249, 115, 22] }
+      });
+
+      const blob = doc.output("blob");
+      const file = new File([blob], fileName, { type: "application/pdf" });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        try { await navigator.share({ title: fileName, files: [file] }); return; } catch (e) {}
+      }
+      doc.save(fileName);
+    }
+
+    function switchTab(tab) {
+      ["order", "kitchen", "delivery", "stock", "reports"].forEach(t => {
+        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+        document.getElementById("nav-" + t).classList.toggle("active", t === tab);
+      });
+      if (tab === "kitchen") renderKitchen();
+      if (tab === "delivery") renderDelivery();
+      if (tab === "stock") renderStock();
+      if (tab === "reports") renderReports();
+    }
+
+    renderMenu();
+    renderKitchen();
+    renderDelivery();
+    renderStock();
+    updateBadges();
+  </script>
+</body>
+</html>
