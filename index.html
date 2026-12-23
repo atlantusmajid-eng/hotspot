@@ -601,6 +601,7 @@
       const address = document.getElementById("custAddress").value.trim();
       const phone = document.getElementById("custPhone").value.trim();
       const total = cart.reduce((a, b) => a + b.price * b.qty, 0);
+      let syncedOrd = null;
 
       if (editingOrderId) {
         const ord = orders.find(o => o.id === editingOrderId);
@@ -612,6 +613,7 @@
           ord.items = JSON.parse(JSON.stringify(cart));
           ord.total = total;
           adjustStock(ord.items, -1);
+          syncedOrd = ord;
         }
         editingOrderId = null;
       } else {
@@ -632,6 +634,7 @@
         };
         orders.unshift(ord);
         adjustStock(ord.items, -1);
+        syncedOrd = ord;
       }
 
       cart = [];
@@ -640,6 +643,8 @@
       document.getElementById("custPhone").value = "";
       updateCartBadge();
       saveData();
+      if (syncedOrd && window.pushOrderToSupabase) window.pushOrderToSupabase(syncedOrd);
+      if (window.pushStockToSupabase) window.pushStockToSupabase(stock);
       closeCart();
       renderHotSale();
       renderKitchen();
@@ -706,7 +711,10 @@
       if (!ord) return;
       ord.status = "ready";
       ord.readyAt = timeStr(new Date());
-      saveData(); renderKitchen(); renderDelivery();
+      saveData();
+      if (window.pushOrderToSupabase) window.pushOrderToSupabase(ord);
+      renderKitchen();
+      renderDelivery();
     }
 
     function renderDelivery() {
@@ -748,7 +756,10 @@
       ord.status = "completed";
       ord.paymentMode = mode;
       ord.deliveredAt = timeStr(new Date());
-      saveData(); renderDelivery(); renderReports();
+      saveData();
+      if (window.pushOrderToSupabase) window.pushOrderToSupabase(ord);
+      renderDelivery();
+      renderReports();
     }
 
     function renderStock() {
@@ -771,7 +782,12 @@
       }).join("");
     }
 
-    function adjStockManual(idx, delta) { stock[idx].qty = Math.max(0, stock[idx].qty + delta); saveData(); renderStock(); }
+    function adjStockManual(idx, delta) {
+      stock[idx].qty = Math.max(0, stock[idx].qty + delta);
+      saveData();
+      if (window.pushStockToSupabase) window.pushStockToSupabase(stock);
+      renderStock();
+    }
     function openAddStockModal() { document.getElementById("stockModal").classList.remove("hidden"); }
     function closeAddStockModal() { document.getElementById("stockModal").classList.add("hidden"); }
     function saveNewStock() {
@@ -781,7 +797,10 @@
       const min = parseFloat(document.getElementById("newStockMin").value) || 5;
       if (!name) return;
       stock.push({ key: name.toLowerCase().replace(/\s+/g, "_"), name, qty, unit, min });
-      saveData(); closeAddStockModal(); renderStock();
+      saveData();
+      if (window.pushStockToSupabase) window.pushStockToSupabase(stock);
+      closeAddStockModal();
+      renderStock();
     }
 
     function setReportRange(r) {
@@ -944,5 +963,96 @@
     renderStock();
     updateBadges();
   </script>
+
+  <!-- Supabase <script type="module"> یہاں شامل کریں -->
+<script type="module">
+  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+  const SUPABASE_URL = 'https://vsptxphfarazvgdwzfiu.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_HBTw3AhZIssbdoj_skiNJA_PIJY7M8y';
+  const sb = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+  function toDbOrder(o) {
+    return {
+      id: o.id,
+      order_date: o.date,
+      customer: o.customer,
+      address: o.address || '',
+      phone: o.phone || '',
+      items: o.items || [],
+      total: o.total || 0,
+      status: o.status || 'pending',
+      payment_mode: o.paymentMode || null,
+      received_at: o.receivedAt || null,
+      ready_at: o.readyAt || null,
+      delivered_at: o.deliveredAt || null
+    };
+  }
+
+  function fromDbOrder(r) {
+    return {
+      id: r.id,
+      date: r.order_date,
+      customer: r.customer,
+      address: r.address || '',
+      phone: r.phone || '',
+      items: r.items || [],
+      total: Number(r.total || 0),
+      status: r.status || 'pending',
+      paymentMode: r.payment_mode || null,
+      receivedAt: r.received_at || null,
+      readyAt: r.ready_at || null,
+      deliveredAt: r.delivered_at || null
+    };
+  }
+
+  window.syncFromSupabase = async function () {
+    const [{ data: ordRows, error: ordErr }, { data: stkRows, error: stkErr }] = await Promise.all([
+      sb.from('orders').select('*').order('created_at', { ascending: false }),
+      sb.from('stock').select('*').order('name', { ascending: true })
+    ]);
+
+    if (!ordErr && Array.isArray(ordRows)) {
+      orders = ordRows.map(fromDbOrder);
+      localStorage.setItem('hs_orders_v2', JSON.stringify(orders));
+    }
+    if (!stkErr && Array.isArray(stkRows) && stkRows.length) {
+      stock = stkRows.map(r => ({
+        key: r.key,
+        name: r.name,
+        qty: Number(r.qty),
+        unit: r.unit,
+        min: Number(r.min_qty)
+      }));
+      localStorage.setItem('hs_stock_v2', JSON.stringify(stock));
+    }
+
+    renderHotSale();
+    renderKitchen();
+    renderDelivery();
+    renderStock();
+    updateBadges();
+  };
+
+  window.pushOrderToSupabase = async function (ord) {
+    const { error } = await sb.from('orders').upsert(toDbOrder(ord), { onConflict: 'id' });
+    if (error) console.error('Order sync error:', error.message);
+  };
+
+  window.pushStockToSupabase = async function (items) {
+    const rows = items.map(s => ({
+      key: s.key,
+      name: s.name,
+      qty: s.qty,
+      unit: s.unit,
+      min_qty: s.min,
+      updated_at: new Date().toISOString()
+    }));
+    const { error } = await sb.from('stock').upsert(rows, { onConflict: 'key' });
+    if (error) console.error('Stock sync error:', error.message);
+  };
+
+  await window.syncFromSupabase();
+</script>
 </body>
 </html>
