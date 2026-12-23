@@ -1,0 +1,58 @@
+body {
+  background: #0f172a;
+  color: #f8fafc;
+  font-family: Inter, system-ui, -apple-system, sans-serif;
+  padding-bottom: 76px;
+  -webkit-tap-highlight-color: transparent;
+  scroll-behavior: smooth;
+}
+
+.cat-banner {
+  position: relative;
+  background-size: cover;
+  background-position: center;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.cat-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.90), rgba(127, 29, 29, 0.45), rgba(15, 23, 42, 0.92));
+}
+
+.cat-banner > * {
+  position: relative;
+  z-index: 1;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-7px); }
+  40%, 80% { transform: translateX(7px); }
+}
+
+.shake {
+  animation: shake 0.38s ease-in-out;
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.45);
+}
+
+.tab-btn.active {
+  color: #f97316;
+}
+
+.chip-active {
+  background: #f97316 !important;
+  color: #ffffff !important;
+}
